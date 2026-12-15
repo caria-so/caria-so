@@ -1,6 +1,6 @@
 # [caria.so](https://caria.so)
 
-Portfolio and product site for [Federico Caria](https://caria.so/about): UX research, e-commerce optimization, and AI/knowledge systems built as things you can actually test — not slide decks.
+Portfolio and product site for [Federico Caria](https://caria.so/about): UX research, e-commerce optimization, and AI/knowledge systems built as things you can actually test.
 
 **→ [Visit the site](https://caria.so)** · **[Get in touch](mailto:hello@caria.so)**
 
