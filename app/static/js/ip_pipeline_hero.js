@@ -12,19 +12,19 @@
         },
         evidence: {
             core: ['dataset', 'simulate'],
-            extra: ['rederive', 'literature', 'stress'],
+            extra: ['rederive', 'literature', 'review'],
         },
         corroboration: {
-            core: ['counter', 'rederive'],
-            extra: ['review', 'simulate', 'stress'],
+            core: ['rederive', 'simulate'],
+            extra: ['review', 'literature', 'formalize'],
         },
         review: {
-            core: ['stress', 'review'],
-            extra: ['counter', 'rederive', 'formalize'],
+            core: ['review', 'formalize'],
+            extra: ['rederive', 'simulate', 'literature'],
         },
         novelty: {
             core: ['formalize', 'literature'],
-            extra: ['counter', 'simulate', 'rederive'],
+            extra: ['simulate', 'rederive', 'review'],
         },
     };
 

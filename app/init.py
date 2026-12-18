@@ -40,6 +40,8 @@ def create_app():
     # Impossible Papers reads multi-MB fingerprint JSON on request. Off by
     # default so the site can run lean until those pages are wanted.
     app.config['ENABLE_PAPERS'] = _env_flag('ENABLE_PAPERS', default=False)
+    # Service landing pages (templates under app/templates/services/) — WIP locally.
+    app.config['ENABLE_SERVICES'] = _env_flag('ENABLE_SERVICES', default=False)
     app.config['MAINTENANCE_MODE'] = _env_flag('MAINTENANCE_MODE', default=False)
 
     if is_production:

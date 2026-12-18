@@ -318,9 +318,10 @@
 }
 
 .home-register .cell-title a {
-    font-weight: 500;
+    font-weight: 700;
     color: var(--c-text-primary);
     text-decoration: none;
+    text-transform: capitalize;
 }
 
 .home-register .cell-title a:hover { color: var(--c-accent); }
@@ -438,8 +439,20 @@
 
 
 /* ────────────────────────────────────────
-   BACKGROUND
+   BACKGROUND / ABOUT SNIPPET (index)
    ──────────────────────────────────────── */
+
+.home-about-snippet {
+    background: var(--home-panel);
+}
+
+.home-about-snippet__band {
+    padding-block: clamp(3rem, 6vw, 4.25rem) clamp(0.5rem, 1.5vw, 0.85rem);
+}
+
+.home-about-snippet__logos {
+    padding-block: clamp(0.65rem, 1.75vw, 1rem) clamp(2.5rem, 5vw, 3.5rem);
+}
 
 .home-bg {
     background: var(--home-panel);
@@ -503,7 +516,7 @@
    LOGOS — static grid, no carousel
    ──────────────────────────────────────── */
 
-.home-logos {
+.home-logos:not(.home-about-snippet__logos) {
     padding-block: clamp(1.25rem, 3vw, 2rem) clamp(1.75rem, 4vw, 2.5rem);
 }
 
@@ -545,6 +558,10 @@
     overflow-x: clip;
     border-top: 0;
     padding-block: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.home-endorse--scroll {
+    overflow-x: visible;
 }
 
 /* Contact CTA → styles.css (.home-contact-*) */

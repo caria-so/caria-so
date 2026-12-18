@@ -143,10 +143,11 @@ a.meta-item--thread:hover {
 
 .post-title {
     font-size: var(--t-title);
-    font-weight: 600;
+    font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.02em;
     color: var(--c-text-primary);
+    text-transform: capitalize;
 }
 
 .post-summary {
@@ -186,6 +187,7 @@ a.meta-item--thread:hover {
 
 .post-content.prose {
     /* Stronger than global --c-text-body in both themes (readable + “present”) */
+    --t-body: 1.125rem; /* 18px — blog prose only (site default stays 1rem) */
     --prose-ink: color-mix(in srgb, var(--c-text-primary) 92%, var(--c-text-secondary));
     --prose-surface: var(--c-background);
     padding: clamp(1.75rem, 4vw, 2.75rem) var(--page-gutter, 2rem);
@@ -224,6 +226,7 @@ a.meta-item--thread:hover {
     .post-sections,
     .post-section,
     .post-warning,
+    .post-section--callout,
     .codehilite
 ) {
     max-width: var(--prose-measure);
@@ -355,21 +358,26 @@ a.meta-item--thread:hover {
     font-size: 0.75em;
     font-weight: 600;
     text-decoration: none;
-    padding: 0 0.12em;
+    padding: 0 0.2rem;
+    border-radius: 0.1rem;
     color: #2f5fc9;
+    background: #e6ecf8;
 }
 
 .post-content.prose .footnote-ref:hover {
     color: #1d3f8f;
-    text-decoration: underline;
+    background: #d6dff2;
+    text-decoration: none;
 }
 
 [data-theme="dark"] .post-content.prose .footnote-ref {
     color: #8ba4e6;
+    background: #32323a;
 }
 
 [data-theme="dark"] .post-content.prose .footnote-ref:hover {
     color: #c5d3f5;
+    background: #3d3d48;
 }
 
 .post-content.prose .footnote {
@@ -744,55 +752,145 @@ a.meta-item--thread:hover {
     font-size: var(--t-subhead);
 }
 
+/* In-post CTA (YAML callout sections) — self-contained; beats project-detail contact overrides */
 .post-content.prose .post-section--callout {
-    max-width: none;
-    margin: 2.5rem calc(-1 * var(--page-gutter, 2rem)) 0;
-    padding: 1.5rem var(--page-gutter, 2rem);
-    background: var(--proj-accent, var(--c-text-primary));
+    --post-cta-accent: var(--proj-accent, var(--c-accent));
+    margin: 2.25rem 0;
+    padding: 0;
+    width: 100%;
+    max-width: var(--prose-measure);
+    background: none;
     border: none;
-    color: #fff;
+    color: inherit;
 }
 
-.post-section--callout .proj-block--contact {
-    padding: 0;
-    border: none;
+.post-content.prose .post-section--callout .proj-block--contact {
+    --contact-accent: var(--post-cta-accent);
+    margin: 0;
+    padding: 1.35rem 1.5rem 1.4rem;
+    font-family: var(--font-sans);
+    border: 1px solid color-mix(in srgb, var(--post-cta-accent) 26%, var(--c-border));
+    border-left: 3px solid var(--post-cta-accent);
     border-radius: 0;
-    background: none;
+    border-top: 1px solid color-mix(in srgb, var(--post-cta-accent) 26%, var(--c-border));
+    background: color-mix(in srgb, var(--post-cta-accent) 8%, var(--c-background));
     box-shadow: none;
 }
 
-.proj-contact-kicker {
-    font-size: clamp(1.25rem, 2vw, 1.5rem) !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.02em !important;
-    color: #fff !important;
-    
+.post-content.prose .post-section--callout .proj-contact-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.1rem 1.75rem;
 }
 
-.post-section--callout .proj-contact-kicker,
-.post-section--callout .proj-contact-body,
-.post-section--callout .proj-block--contact .proj-prose,
-.post-section--callout .proj-block--contact .proj-prose p {
-    color: #fff;
+.post-content.prose .post-section--callout .proj-contact-copy {
+    flex: 1 1 16rem;
+    min-width: 0;
 }
 
-.post-content.prose .post-section--callout .proj-contact-btn,
-.post-content.prose .post-section--callout .proj-contact-btn:hover {
-    text-decoration: none;
-    color: #fff;
+.post-content.prose .post-section--callout .proj-contact-kicker {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.0625rem, 2.1vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    color: var(--c-text-primary);
+}
+
+.post-content.prose .post-section--callout .proj-contact-body,
+.post-content.prose .post-section--callout .proj-contact-body.proj-prose,
+.post-content.prose .post-section--callout .proj-contact-body.proj-prose p {
+    margin: 0;
+    max-width: none;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.48;
+    color: var(--c-text-secondary);
+}
+
+.post-content.prose .post-section--callout .proj-contact-body.proj-prose p + p {
+    margin-top: 0.5rem;
+}
+
+.post-content.prose .post-section--callout .proj-contact-body.proj-prose strong {
+    color: var(--c-text-primary);
+    font-weight: 600;
+}
+
+.post-content.prose .post-section--callout .proj-contact-action {
+    flex-shrink: 0;
 }
 
 .post-content.prose .post-section--callout .proj-contact-btn {
-    background: transparent;
-    border: 1px solid #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.55rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--c-background);
+    background: var(--c-text-primary);
+    border: 1px solid var(--c-text-primary);
+    border-radius: 0;
     box-shadow: none;
+    transform: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .post-content.prose .post-section--callout .proj-contact-btn:hover {
-    background: #fff;
-    border-color: #fff;
-    color: var(--proj-accent, var(--c-text-primary));
+    background: var(--post-cta-accent);
+    border-color: var(--post-cta-accent);
+    color: #fff;
     box-shadow: none;
+    transform: none;
+}
+
+.post-content.prose .post-section--callout .proj-contact-btn i {
+    font-size: 1rem;
+    transition: transform 0.15s ease;
+}
+
+.post-content.prose .post-section--callout .proj-contact-btn:hover i {
+    transform: translateX(2px);
+}
+
+[data-theme="dark"] .post-content.prose .post-section--callout .proj-block--contact {
+    background: color-mix(in srgb, var(--post-cta-accent) 14%, var(--c-background));
+}
+
+[data-theme="dark"] .post-content.prose .post-section--callout .proj-contact-btn {
+    background: var(--c-text-primary);
+    border-color: var(--c-text-primary);
+    color: var(--c-background);
+}
+
+[data-theme="dark"] .post-content.prose .post-section--callout .proj-contact-btn:hover {
+    color: #111214;
+}
+
+@media (max-width: 640px) {
+    .post-content.prose .post-section--callout .proj-block--contact {
+        padding: 1.15rem 1.2rem 1.25rem;
+    }
+
+    .post-content.prose .post-section--callout .proj-contact-inner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .post-content.prose .post-section--callout .proj-contact-btn {
+        width: 100%;
+    }
 }
 
 .post-section--code pre {

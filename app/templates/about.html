@@ -49,16 +49,8 @@
     </div>
 </section>
 
-{% if endorsements %}
-<section class="home-band home-endorse" aria-labelledby="endorsements-heading">
-    <div class="home-wrap endorse-head">
-        <span class="home-eyebrow">Endorsements</span>
-        <h2 id="endorsements-heading" class="home-h2">What collaborators say</h2>
-    </div>
-    {% set endorse_marquee_bleed = true %}
-    {% include 'partials/_endorsements_marquee.html' %}
-</section>
-{% endif %}
+{% set home_logos_class = 'home-about-hero-logos' %}
+{% include 'partials/_home_affiliation_logos.html' %}
 
 {# ════ LAB — toolchain (from homepage) ════ #}
 <section id="lab" class="home-band home-lab home-lab--about" aria-labelledby="lab-heading">
@@ -98,6 +90,7 @@
         </div>
     </div>
 </section>
+
 
 {# ════════════════════════════════════
     INDUSTRIES
@@ -152,11 +145,11 @@
                          <span class="sb-zone-title txt-mono txt-xsmall uppercase">AI & NLP</span>
                      </header>
                      <div class="sb-chips">
-                         <span class="sb-chip sb-chip-xl">Claude / Anthropic</span>
-                         <span class="sb-chip sb-chip-xl">OpenAI API</span>
-                         <span class="sb-chip sb-chip-lg">Hugging Face</span>
-                         <span class="sb-chip sb-chip-lg">LangChain</span>
-                         <span class="sb-chip sb-chip-lg">RAG Pipelines</span>
+                         <span class="sb-chip">Anthropic API</span>
+                         <span class="sb-chip">OpenAI API</span>
+                         <span class="sb-chip">Hugging Face</span>
+                         <span class="sb-chip">LangChain</span>
+                         <span class="sb-chip">RAG Pipelines</span>
                          <span class="sb-chip">LaBSE</span>
                          <span class="sb-chip">E5</span>
                          <span class="sb-chip">spaCy</span>
@@ -173,11 +166,11 @@
                          <span class="sb-zone-title txt-mono txt-xsmall uppercase">Backend & Data</span>
                      </header>
                      <div class="sb-chips">
-                         <span class="sb-chip sb-chip-xl">Python</span>
-                         <span class="sb-chip sb-chip-lg">Django</span>
-                         <span class="sb-chip sb-chip-lg">FastAPI</span>
-                         <span class="sb-chip sb-chip-lg">Flask</span>
-                         <span class="sb-chip sb-chip-lg">PostgreSQL</span>
+                         <span class="sb-chip">Python</span>
+                         <span class="sb-chip">Django</span>
+                         <span class="sb-chip">FastAPI</span>
+                         <span class="sb-chip">Flask</span>
+                         <span class="sb-chip">PostgreSQL</span>
                          <span class="sb-chip">DuckDB</span>
                          <span class="sb-chip">Neo4j</span>
                          <span class="sb-chip">SQLite</span>
@@ -193,9 +186,8 @@
                          <span class="sb-zone-title txt-mono txt-xsmall uppercase">E-Commerce</span>
                      </header>
                      <div class="sb-chips">
-                         <span class="sb-chip sb-chip-xl">WooCommerce</span>
-                         <span class="sb-chip sb-chip-lg">WordPress</span>
-                         <span class="sb-chip sb-chip-lg">PHP</span>
+                         <span class="sb-chip">WooCommerce</span>
+                         <span class="sb-chip">Shopify</span>
                          <span class="sb-chip">Nexi XPay</span>
                          <span class="sb-chip">Stripe</span>
                          <span class="sb-chip">PayPal</span>
@@ -214,7 +206,6 @@
                          <span class="sb-chip sb-chip-lg">JavaScript</span>
                          <span class="sb-chip sb-chip-lg">D3.js</span>
                          <span class="sb-chip">Jinja2</span>
-                         <span class="sb-chip">Figma</span>
                      </div>
                  </article>
  
@@ -224,10 +215,10 @@
                          <span class="sb-zone-title txt-mono txt-xsmall uppercase">Research</span>
                      </header>
                      <div class="sb-chips">
-                         <span class="sb-chip sb-chip-lg">Baymard (700+)</span>
+                         <span class="sb-chip">Heuristic evaluation</span>
                          <span class="sb-chip">Usability Testing</span>
+                         <span class="sb-chip">Focus Groups</span>
                          <span class="sb-chip">GA4</span>
-                         <span class="sb-chip">Hotjar</span>
                          <span class="sb-chip">A/B Testing</span>
                          <span class="sb-chip">OpenAlex API</span>
                          <span class="sb-chip">PubMed API</span>
@@ -237,6 +228,17 @@
         </div>
     </div>
 </section>
+
+{% if endorsements %}
+<section class="home-band home-endorse home-endorse--scroll" aria-labelledby="endorsements-heading">
+    <div class="home-wrap endorse-head">
+        <span class="home-eyebrow">Endorsements</span>
+        <h2 id="endorsements-heading" class="home-h2">What collaborators say</h2>
+    </div>
+    {% set endorse_static = true %}
+    {% include 'partials/_endorsements_marquee.html' %}
+</section>
+{% endif %}
 
 {# ════ CONTACT (same as index) ════ #}
 {% include 'partials/_home_contact.html' %}

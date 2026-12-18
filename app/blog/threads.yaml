@@ -3,33 +3,33 @@
 
 threads:
 
-  - slug: knowledge
-    title: Knowledge
+  - slug: artifact
+    title: Artifact
     color: hatch-archives
     order: 2
 
-  - slug: ecommerce
-    title: E-commerce
+  - slug: ignite
+    title: Ignite
     color: hatch-ux
     order: 3
 
-  - slug: hai
-    title: Human–AI Interaction
+  - slug: eureka
+    title: Eureka
     color: hatch-libraries
     order: 1
 
-  - slug: engineering
-    title: Engineering
+  - slug: sandbox
+    title: Sandbox
     color: hatch-data
     order: 5
 
-  - slug: tyling
-    title: Tyling
+  - slug: atlas
+    title: Atlas
     color: hatch-ecommerce
     order: 6
 
-  - slug: ip
-    title: Impossible Papers
+  - slug: axiom
+    title: Axiom
     color: hatch-ip
     order: 7
 

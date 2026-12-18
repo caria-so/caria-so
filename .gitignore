@@ -66,6 +66,11 @@ node_modules/
 # Large media (exceeds GitHub 100MB limit)
 app/static/assets/images/projects/qa_tool/video_cover.mov
 
+# Services (WIP — wired locally; not published on public GitHub yet)
+app/templates/services/
+app/static/css/services/
+app/static/js/services/
+
 # Private / local-only — not published on public GitHub
 app/blog/vitriol/
 app/blog/posts/drafts/

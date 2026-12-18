@@ -1,0 +1,172 @@
+# A0 — Four phases
+
+The parent decomposes into four sequential functions and one control function
+that sits above them for the whole run. The intended cycle is not a straight
+line: after review the manager may send a child seed back into A1, or forward
+into A2.
+
+```
+                         A5  Control & decide
+                         manager · architect · harnesses
+                    ┌────────────────────────────────────┐
+                    │  readiness → weakest dim → action  │
+                    │  escalate → architect              │
+                    │  membranes wrap A1–A4              │
+                    └──────────────┬─────────────────────┘
+          seed                     │                         fingerprint
+            │                      │                              ▲
+            ▼                      ▼                              │
+     ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
+     │ A1 Acquire │──►│ A2 Design  │──►│ A3 Simulate│──►│ A4 Review  │
+     │ knowledge  │   │ experiment │   │            │   │ & fork     │
+     │            │   │            │   │            │   │            │
+     │ **LIVE**   │   │ DECLARED   │   │ DECLARED   │   │ **LIVE**   │
+     │ to fork    │   │ no agent   │   │ sandbox    │   │ panel +    │
+     │            │   │            │   │ only       │   │ YAML child │
+     └────────────┘   └────────────┘   └────────────┘   └────────────┘
+            ▲                                                 │
+            └──────────── child seed (intended) ──────────────┘
+                          machine-origin re-entry BLOCKED
+```
+
+| Box | Job | Input | Output | Today |
+|-----|-----|-------|--------|-------|
+| **A1** | Turn a seed into a grounded, scoped corpus and a closable subgraph | seed | graph + state + lit-close fork | **LIVE** through panel-end fork. This is what `run_cmd` actually does. |
+| **A2** | Design tests that use available datasets | claims + `CAN_TEST` | `experiments` | Capability declared. **No registered agent.** `simulation_readiness` was removed because nothing produced it. |
+| **A3** | Execute computational tests | experiments + datasets | `simulation_results` | Sandbox exists (`compute_executor`). Capability requires `experiments`, which nothing writes. |
+| **A4** | Adversarial panel (min. 4 agents) → verdict → child seed | claim subgraph | `panel/*.json` + `fork.json` + fingerprint | **LIVE** sequential panel. Child YAML is `origin: machine` and `run_cmd` refuses it. |
+| **A5** | Choose the next function and wrap it in membranes | maturity vector | `Action` / heat throttle / escalation | Manager **SHADOW**. Architect uncalled on the CLI path. Harnesses: see below. |
+
+**Why the decomposition is hard, independent of any box.** A1 is cheap-ish and
+unbounded; A2/A3 are expensive and bounded; A4 is cheap and decisive. The
+economically correct order is to let A4 tell A1 when to stop — but A4 needs a
+corpus to review, so it cannot run first. The pipeline resolves this by running
+A1 to its own exhaustion and only then reviewing, which means **every run pays
+full literature price before anything adversarial has looked at it**. That is
+the structural cost of the current shape, and it is what A5 exists to fix.
+
+External arrows into A0 (mechanisms used by more than one box):
+
+```
+  sources ──────────► A1 (search, full text, patents)
+  ontologies ───────► A1 (resolve, backbone match) · A4 (claim_subgraph concepts)
+  datasets ─────────► A1 (dataset_finder) · A2 · A3
+  compute sandbox ──► A3 (and, later, A4 reviewer tools)
+```
+
+---
+
+# A5 — Control and decide  *(zoom)*
+
+Not a phase. Questo è il modulo di controllo che siede al di sopra, the set of functions that *selects and constrains* A1–A4.
+
+```
+     maturity vector · reward · budget remaining
+                    │
+                    ▼
+     ┌──────────────────────────────┐
+     │ A5.1  Measure readiness      │  LIVE (assess() every stage boundary)
+     └──────────────┬───────────────┘
+                    │
+                    ▼
+     ┌──────────────────────────────┐
+     │ A5.2  Manage (tactical)      │  SHADOW — logs would; cli runs actual
+     │   weakest dim → cheapest     │  one write: set_heat() throttle
+     │   improving agent            │
+     └──────────────┬───────────────┘
+                    │ escalate?
+                    ▼
+     ┌──────────────────────────────┐
+     │ A5.3  Architect (strategic)  │  DECLARED — Opus on stall / budget /
+     │   continue · pivot · fork ·  │  no-affordable-agent. Heuristic fallback.
+     │   narrow · abandon · review  │  No CLI caller.
+     └──────────────────────────────┘
+```
+
+### A5.1  Measure readiness
+
+**Does.** Reduces the whole run — graph, state, corpus — to a maturity vector
+with a named weakest dimension, plus a reward delta against the previous tick's
+committed baseline.
+
+**Hard part.** A dimension that cannot be measured must read `None`, not `0.0`.
+The two are opposite instructions to the manager: `0.0` means "this is the
+weakest thing, fix it", `None` means "nothing has spoken to this yet". Every
+regression in this box has been a `None`/`0.0` confusion — `data_availability`
+read `0.00` on every diverge tick until `dataset_finder` moved into the loop,
+so the manager kept prescribing a remedy that was queued too late to run. The
+`unscored` / `dim_states` fields in `decisions.jsonl` exist so this class of bug
+is visible without re-running.
+
+**Today.** **LIVE.** One `assess()` per tick, and `manage()` decides from the
+*same* assessment object rather than measuring again — the two used to disagree
+inside one tick. `commit_tick()` advances the baseline exactly once per tick and
+refuses a second committer loudly (`commit_conflicts` in the record).
+
+### A5.2  Manage (tactical)
+
+**Does.** Picks the cheapest agent that improves the weakest measured dimension.
+No LLM. Algorithmic by construction, so its choices are auditable.
+
+**Hard part.** The manager is only as good as the capability graph it plans over
+— `capabilities.py` declares `requires` / `produces` / `improves` per agent, and
+a capability whose `requires` nothing produces is a permanent dead end the
+planner will keep proposing. `experiment` (requires nothing, produces
+`experiments`) and `simulation` (requires `experiments`) are exactly this pair:
+the planner can see a path to `feasibility` that no run can walk.
+
+**Today.** **SHADOW.** Writes `would` / `reason` / `would_targets` /
+`would_cost` beside the `actual` stage into `decisions.jsonl`. Its one live
+write is the `set_heat()` throttle. `executed` compares the manager's *agent*
+name against the agents that actually ran since the last tick — comparing it
+against the *stage* label made `would_eq_actual=0` a namespace artifact rather
+than a finding.
+
+### A5.3  Architect (strategic)
+
+**Does.** The only executive that uses an LLM, called only where the manager
+cannot resolve algorithmically: stall, budget milestone, or no affordable agent.
+Chooses `continue · pivot · fork · narrow · abandon · review`.
+
+**Hard part.** Its inputs are the same numbers the manager already failed to act
+on. An escalation is a request to reason about *why the numbers are stuck*,
+which needs run history and not a snapshot — and a heuristic fallback that
+answers "continue" is indistinguishable from an architect that was never called.
+
+**Today.** **DECLARED.** No CLI caller.
+
+**Seams the manager is supposed to own** (`_FLOW.md`):
+
+| Seam | When | Can choose |
+|------|------|------------|
+| S0 | After seed-graph + ingest | proceed to A1 / block |
+| S1 | Each A1 tick | widen / map / depth / gap / fork / exit A1 |
+| S2 | A1 closed | panel / pause / A2 |
+| S3 | After A4 | child seed / conclude / back to A1 |
+
+Today only shadow ticks exist (`diverge_N`, `post_diverge`, `formalize`,
+`depth_N`, `panel`). `dispatch.run_tick` has zero callers on the main path.
+
+### Harnesses — membranes, not functions
+
+Five types (`enums.HarnessType`). `derive_control()` computes a threshold
+block for each every tick. **Applying** a harness is a different fact from
+**deriving** its knobs.
+
+| Harness | Biological analogue | Would buy | Why it isn't on |
+|---------|---------------------|-----------|-----------------|
+| **GradientSensor** | Chemotaxis — still learning? | A second, independent stop signal to cross-check typed yield | **Measure only, deliberately.** Its saturation reading rests on `claim_stability`, which compares `core_thesis` against its previous value — and nothing revises `core_thesis`, so the similarity is an identity. `thesis_unrevised` on each reading says the number is an artifact, not a measurement. Exit stays `cli._should_exit`. |
+| **Phosphatase** | Downstream kills push back upstream | A2/A3 failure revising A1's claims instead of just ending the run | **No-op.** `check()` returns `None` when `total == 0`; nothing writes `state["experiments"]`. Runner-only apply. |
+| **SharedContext** | T-cell panel — later reviewers read earlier ones | A panel that argues rather than five parallel monologues | Split writer/reader. All five reviewers *read* `get_panel_strategy(state, …)` and degrade to `""`; the writer `SharedContext.record` has no caller on either path. The panel is therefore sequential in time and independent in content. |
+| **SelectionPressure** | Clonal selection — rank, don't just vary | Ranking among multiple agent outputs instead of taking the first | Runner debate executor only. |
+| **Stigmergy** | Pheromone — the store as shared environment | Cross-run memory: papers that paid off before surface sooner | Talks to `papers.db`, which the target architecture kills. Not on the graph path. |
+
+```
+  derive_control() ──► harness thresholds (always)
+         │
+         ├── CLI path:   GradientSensor.measure() logged; others unused
+         └── runner path: init_harnesses + pre/post hooks  (UNWIRED)
+```
+
+Affinity maturation is listed here only to refuse the category: it does live
+I/O and iterates. That is A1 work, not a membrane the runner inserts.

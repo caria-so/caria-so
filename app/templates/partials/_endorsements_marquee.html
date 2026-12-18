@@ -1,5 +1,28 @@
-{# Duplicated track for infinite scroll — set endorse_marquee_bleed=true on index for full-bleed. #}
+{# endorse_static: horizontal scroll, no animation, left inset + right viewport fade (about) #}
+{# endorse_marquee_bleed: legacy full-bleed + animated marquee (unused on about) #}
 {% if endorsements %}
+{% if endorse_static|default(false) %}
+<div class="endorse-scroll-viewport">
+    <div class="endorse-marquee endorse-marquee--scroll" role="region" aria-label="Endorsement quotes" tabindex="0">
+        <div class="endorse-marquee-track">
+            {% for e in endorsements %}
+            <blockquote class="endorse-card">
+                <p class="endorse-quote">{{ e.quote }}</p>
+                <footer class="endorse-author">
+                    {% if e.logo %}
+                    <img class="endorse-logo" src="{{ url_for('static', filename=e.logo) }}" alt="" aria-hidden="true">
+                    {% endif %}
+                    <div>
+                        <p class="endorse-name">{{ e.name }}</p>
+                        <p class="endorse-role">{{ e.role }}</p>
+                    </div>
+                </footer>
+            </blockquote>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
 <div class="endorse-marquee{% if endorse_marquee_bleed|default(false) %} endorse-marquee--bleed{% endif %}" role="region" aria-label="Endorsement quotes">
     <div class="endorse-marquee-track">
         {% for _ in range(2) %}
@@ -21,4 +44,5 @@
         {% endfor %}
     </div>
 </div>
+{% endif %}
 {% endif %}

@@ -1,5 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz@0,6..72,wght@0,200..800;1,6..72,wght@0,200..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css');
 
 /*------------------------------------*\
@@ -82,9 +84,15 @@
 
   /* Typography */
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-body: var(--font-sans); /* set to var(--font-serif) to bring the serif back */
   --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-logo: "Alfa Slab One", Georgia, serif;
+  --font-body: var(--font-sans); /* set to var(--font-serif) to bring the serif back */
+  /* Trial fonts — swap stacks e.g. --font-sans: var(--font-work-sans); --font-body: var(--font-newsreader); */
+  --font-work-sans: "Work Sans", system-ui, sans-serif;
+  --font-lora: "Lora", Georgia, "Times New Roman", serif;
+  --font-newsreader: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-fira-code: "Fira Code", ui-monospace, monospace;
   --c-cta-focus: var(--c-accent);
 
   /*------------------------------------*\
@@ -791,7 +799,7 @@ main {
 :root {
   --nav-height: clamp(3.25rem, 3rem + 0.6vw, 3.5rem);
   --logo-mark-size: clamp(1.5rem, calc(var(--nav-height) - 1.15rem), 2.125rem);
-  --logo-text-size: clamp(0.8125rem, 0.74rem + 0.35vw, 0.9375rem);
+  --logo-text-size: 22px;
   --logo-gap: clamp(0.35rem, 0.2rem + 0.45vw, 0.5rem);
 }
 
@@ -837,7 +845,6 @@ main {
   display: flex;
   align-items: center;
   gap: var(--logo-gap);
-  font-weight: 700;
   font-size: var(--logo-text-size);
   line-height: 1;
   margin-right: clamp(0.75rem, 0.4rem + 1vw, 1.25rem);
@@ -865,11 +872,19 @@ main {
   --materia-rubedo: #F04B32;
 }
 
+.logo-brand .logo-text--materia,
+a.footer-brand-name.logo-text--materia {
+  font-family: var(--font-logo);
+  font-weight: 400;
+  font-style: normal;
+}
+
 .logo-text--materia {
   position: relative;
   display: inline-block;
   color: var(--materia-nigredo);
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   animation: logo-materia-color 14s linear infinite;
 }
 
@@ -881,6 +896,10 @@ main {
   left: 0;
   width: 100%;
   height: 100%;
+  font-family: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  letter-spacing: inherit;
   pointer-events: none;
   opacity: 0;
 }
@@ -1013,7 +1032,6 @@ main {
 }
 
 .logo a {
-  font-weight: 700;
   font-size: var(--logo-text-size);
   line-height: 1;
   margin-right: clamp(0.75rem, 0.4rem + 1vw, 1.25rem);
@@ -1321,7 +1339,7 @@ footer {
 }
 
 .footer-container {
-  max-width: 80rem;
+  max-width: 100%;
   margin: 0 auto;
   padding: 0 var(--page-gutter, 1.5rem);
   box-sizing: border-box;
@@ -1353,6 +1371,11 @@ footer {
   color: inherit;
 }
 
+.logo-text.logo-text--materia {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
 .footer-brand {
   max-width: 320px;
 }
@@ -1379,10 +1402,8 @@ footer {
 }
 
 .footer-brand-name {
-  font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.0625rem);
-  font-weight: 700;
+  font-size: var(--logo-text-size);
   line-height: 1.1;
-  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -2328,6 +2349,7 @@ header.contact-modal__header {
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--c-text-primary);
+  text-transform: capitalize;
 }
 
 /* Hero shell (index, about) */
@@ -2390,11 +2412,12 @@ main:has(.home-hero) {
 #abt-hero-heading {
   margin: 0.85rem 0 0;
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 900;
   font-size: var(--home-t-hero);
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--c-text-primary);
+  text-transform: capitalize;
 }
 
 .home-hero-title em {
@@ -2406,7 +2429,7 @@ main:has(.home-hero) {
   font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--c-text-body);
-  max-width: 40rem;
+  /* max-width: 40rem; */
 }
 
 .home-hero-sub + .home-hero-sub {
@@ -2536,7 +2559,58 @@ main:has(.home-hero) {
   padding-inline: var(--home-gutter, var(--page-gutter, 2rem));
 }
 
+/* About — scroll row: left aligns with .home-wrap; right bleeds + fades at viewport */
+.endorse-scroll-viewport {
+  position: relative;
+  --endorse-fade: var(--c-background);
+}
+
+.endorse-scroll-viewport::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: clamp(3.5rem, 14vw, 9rem);
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    var(--endorse-fade) 0%,
+    var(--endorse-fade) 22%,
+    color-mix(in srgb, var(--endorse-fade) 92%, transparent) 50%,
+    color-mix(in srgb, var(--endorse-fade) 50%, transparent) 78%,
+    transparent 100%
+  );
+}
+
+.endorse-marquee--scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding: 0.25rem 0 0.65rem;
+  margin-left: max(0px, calc((100vw - min(80rem, 100vw)) / 2 + var(--home-gutter, 2rem)));
+  margin-right: 0;
+}
+
+.endorse-marquee--scroll::before,
+.endorse-marquee--scroll::after {
+  display: none;
+}
+
+.endorse-marquee--scroll .endorse-marquee-track {
+  animation: none;
+  width: max-content;
+  padding-right: clamp(3.5rem, 14vw, 9rem);
+}
+
 .home-endorse .endorse-marquee {
+  --endorse-fade: var(--c-background);
+}
+
+.home-endorse--scroll .endorse-scroll-viewport {
   --endorse-fade: var(--c-background);
 }
 
@@ -2635,7 +2709,7 @@ main:has(.home-hero) {
 /* Contact CTA band (index, about) */
 
 .home-contact {
-  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(2.5rem, 5vw, 4rem);
 }
 
 .home-contact-panel {

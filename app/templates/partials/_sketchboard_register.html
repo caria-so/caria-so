@@ -1,0 +1,40 @@
+{# Homepage register table — also sketchboard default list #}
+<div class="home-register">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col" class="col-no">No.</th>
+                <th scope="col">Title</th>
+                {% if show_section_column|default(true) %}
+                <th scope="col" class="col-section">Section</th>
+                {% endif %}
+                <th scope="col" class="col-status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in register_posts %}
+            <tr data-home-thread-row="{{ post.thread }}" style="--row-thread: var(--{{ post.thread_color or 'hatch-neutral' }});">
+                <td class="cell-mono cell-no">{{ '%03d' % loop.index }}</td>
+                <td class="cell-title">
+                    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}">{{ post.title }}</a>
+                    {% if post.summary %}<div class="cell-summary">{{ post.summary }}</div>{% endif %}
+                </td>
+                {% if show_section_column|default(true) %}
+                <td class="cell-mono cell-section">
+                    {% if post.thread %}
+                    <a href="{{ url_for('blog.sketchboard_thread', thread_slug=post.thread) }}" class="home-thread-link">{{ post.thread_title or post.thread }}</a>
+                    {% else %}—{% endif %}
+                </td>
+                {% endif %}
+                <td class="cell-mono">
+                    {% if post.thread_source and post.thread_source != 'manual' %}suggested{% elif post.date %}{{ post.date }}{% else %}—{% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="{{ 4 if show_section_column|default(true) else 3 }}" class="cell-mono">No notes yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

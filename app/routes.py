@@ -761,22 +761,39 @@ def index():
                          register_notes_total=len(notes_sorted))
 
 
+def _notes_chronological(notes):
+    return sorted(
+        notes,
+        key=lambda n: (
+            -date_sort_key(n.get('parsed_date')),
+            -n.get('last_modified', 0),
+        ),
+    )
+
+
 @blog_bp.route('/sketchboard')
 def sketchboard_index():
-    """Sketchboard — threads with aggregated cards; optional search."""
+    """Sketchboard — register table (default) or column board; optional search."""
     query = request.args.get('q', '').strip().lower()
+    sketch_layout = request.args.get('layout', 'register')
+    if sketch_layout not in ('register', 'board'):
+        sketch_layout = 'register'
+
     all_notes, registry = load_notes(POSTS_DIR, parse_date_fn=parse_date)
     notes = filter_notes_by_query(all_notes, query)
+    register_posts = _notes_chronological(notes)
     columns = get_thread_columns(notes, registry)
     all_tags = sorted(set(tag for note in all_notes for tag in note.get('tags', [])))
     tag_colors = get_tag_colors(all_tags)
 
     return render_template(
         'blog.html',
-        view='board',
+        view='index',
+        sketch_layout=sketch_layout,
         columns=columns,
         registry=registry,
         posts=notes,
+        register_posts=register_posts,
         tags=all_tags,
         tag_colors=tag_colors,
         thread_counts=build_thread_counts(all_notes, registry),
@@ -793,6 +810,7 @@ def sketchboard_thread(thread_slug):
     all_notes, registry = load_notes(POSTS_DIR, parse_date_fn=parse_date)
     notes = filter_notes_by_thread(all_notes, thread_slug)
     notes = filter_notes_by_query(notes, query)
+    register_posts = _notes_chronological(notes)
     thread_meta = next((t for t in registry if t['slug'] == thread_slug), None)
     if not thread_meta:
         abort(404, description='Thread not found')
@@ -803,9 +821,11 @@ def sketchboard_thread(thread_slug):
     return render_template(
         'blog.html',
         view='thread',
+        sketch_layout='register',
         columns=[],
         registry=registry,
         posts=notes,
+        register_posts=register_posts,
         thread_meta=thread_meta,
         tags=all_tags,
         tag_colors=tag_colors,
@@ -891,6 +911,23 @@ def methods_finder():
     """Method Finder — filterable research & design methods toolkit."""
     catalog = load_methods_finder_catalog()
     return render_template('tooling/methods_finder/index.html', catalog=catalog)
+
+
+def services_enabled(view):
+    """404 service pages unless ENABLE_SERVICES is set."""
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not current_app.config.get('ENABLE_SERVICES'):
+            abort(404)
+        return view(*args, **kwargs)
+    return wrapper
+
+
+@blog_bp.route('/services/ecommerce-ux-audit')
+@services_enabled
+def service_ecommerce_ux_audit():
+    """Ecommerce UX Audit — agency-facing service page."""
+    return render_template('services/ux_eval.html')
 
 
 def _versioned_static(filename):

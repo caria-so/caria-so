@@ -178,7 +178,7 @@
     font-weight: 650;
     line-height: 1.2;
     color: var(--c-text-primary);
-    text-transform: lowercase;
+    text-transform: capitalize;
 }
 
 .ipx-desc {
@@ -335,7 +335,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Only show agents picked for this cycle — not all 8 slots */
+    /* Only show agents picked for this cycle (4 on mobile) */
     .ipx-step:not(.is-active) {
         display: none;
     }

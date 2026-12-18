@@ -50,10 +50,13 @@
     <meta name="description" content="{% block meta_description %}caria.so — Experience engineering from user research through working code.{% endblock %}">
     {# Drop favicon.jpg into app/static/ when ready (square, ≥48px for Google) #}
     <link rel="icon" href="{{ url_for('static', filename='favicon.jpg') }}" type="image/jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
     <style>
-      	@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lexend:wght@100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+      	@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fira+Code:wght@300..700&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lexend:wght@100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz@0,6..72,wght@0,200..800;1,6..72,wght@0,200..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&display=swap');
     </style>
 	{% block head %}{% endblock %}
@@ -79,25 +82,24 @@
 						<a href="{{ url_for('blog.projects') }}" class="link-mono">Projects</a>
 						#}
 						<a href="{{ url_for('blog.sketchboard_index') }}" class="link-mono">Sketchboard</a>
-						<div class="nav-dropdown{% if request.endpoint == 'blog.methods_finder' %} is-active is-open{% endif %}">
+						{% if config.ENABLE_SERVICES %}
+						<div class="nav-dropdown{% if request.endpoint and request.endpoint.startswith('blog.service_') %} is-active is-open{% endif %}">
 							<button
 								type="button"
 								class="link-mono dropdown-toggle"
-								aria-expanded="{{ 'true' if request.endpoint == 'blog.methods_finder' else 'false' }}"
+								aria-expanded="{{ 'true' if request.endpoint and request.endpoint.startswith('blog.service_') else 'false' }}"
 								aria-haspopup="true"
-								aria-controls="nav-tooling-menu"
-								id="nav-tooling-toggle"
+								aria-controls="nav-services-menu"
+								id="nav-services-toggle"
 							>
-								Tooling
+								Services
 								<i class="ph ph-caret-down" aria-hidden="true"></i>
 							</button>
-							<div class="dropdown-menu" id="nav-tooling-menu" role="menu" aria-labelledby="nav-tooling-toggle">
-								<a href="{{ url_for('blog.methods_finder') }}" class="link-mono" role="menuitem">Method Finder</a>
-								{# Mass analysis / UX observatory — disabled until pipeline is stable
-								<a href="/ux-observatory" class="link-mono" role="menuitem">UX observatory</a>
-								#}
+							<div class="dropdown-menu" id="nav-services-menu" role="menu" aria-labelledby="nav-services-toggle">
+								<a href="{{ url_for('blog.service_ecommerce_ux_audit') }}" class="link-mono" role="menuitem">Ecommerce UX Audit</a>
 							</div>
 						</div>
+						{% endif %}
 						<a href="{{ url_for('blog.about') }}" class="link-mono">About Me</a>
 						
 						<!-- <a href="{{ url_for('blog.vitriol') }}">95%</a> -->

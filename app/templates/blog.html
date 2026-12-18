@@ -3,6 +3,8 @@
 
 {% block head %}
 {{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/archive.css') }}">
 {% endblock %}
 
@@ -97,9 +99,17 @@
                     {{ registry|length }} thread{{ 's' if registry|length != 1 else '' }} · {{ posts|length }} note{{ 's' if posts|length != 1 else '' }}{% if query %} · filtered{% endif %}
                     {% endif %}
                 </span>
+                {% if view == 'index' %}
+                <div class="arc-layout-toggle" role="group" aria-label="Sketchboard layout">
+                    <a href="{{ url_for('blog.sketchboard_index', layout='register', q=query or none) }}"
+                       class="arc-layout-toggle__btn{% if sketch_layout != 'board' %} is-active{% endif %}">Register</a>
+                    <a href="{{ url_for('blog.sketchboard_index', layout='board', q=query or none) }}"
+                       class="arc-layout-toggle__btn{% if sketch_layout == 'board' %} is-active{% endif %}">Board</a>
+                </div>
+                {% endif %}
             </div>
 
-            {% if view == 'board' %}
+            {% if view == 'index' and sketch_layout == 'board' %}
             <div class="notes-board-scroll">
             <div class="notes-board">
                 {% for column in columns %}
@@ -131,17 +141,9 @@
             </div>
             </div>
             {% else %}
-            <div class="arc-list">
-                {% for post in posts %}
-                {% with card_index=loop.index %}
-                {% include 'partials/_archive_post_row.html' %}
-                {% endwith %}
-                {% else %}
-                <div class="arc-empty">
-                    <p>No notes in this thread.</p>
-                    <a href="{{ url_for('blog.sketchboard_index') }}" class="arc-clear-link">All threads</a>
-                </div>
-                {% endfor %}
+            <div class="arc-register-wrap">
+                {% set show_section_column = (view != 'thread') %}
+                {% include 'partials/_sketchboard_register.html' %}
             </div>
             {% endif %}
         </main>
