@@ -14,7 +14,6 @@ from flask import (
     url_for,
     flash,
     Response,
-    jsonify,
 )
 from datetime import datetime
 from functools import wraps
@@ -22,14 +21,15 @@ from functools import wraps
 from app.markdown_utils import convert_markdown, create_markdown_parser
 from app.media import normalize_static_url
 
-from app.papers_loader import (
-    build_genealogy_viz_payload,
-    build_regime_viz_payload,
-    discover_runs,
-    get_run,
-    merge_run_viz_overlay,
-    resolve_paper_filepath,
-)
+# Impossible Papers / fingerprint pipeline (re-enable routes below when needed)
+# from app.papers_loader import (
+#     build_genealogy_viz_payload,
+#     build_regime_viz_payload,
+#     discover_runs,
+#     get_run,
+#     merge_run_viz_overlay,
+#     resolve_paper_filepath,
+# )
 from app.notes_loader import (
     filter_notes_by_query,
     filter_notes_by_thread,
@@ -37,9 +37,10 @@ from app.notes_loader import (
     hydrate_note_content,
     load_notes,
     resolve_related_posts,
+    select_home_register_notes,
 )
 from app.notes_threads import build_thread_counts
-from app.tooling.methods_finder import load_catalog as load_methods_finder_catalog
+# from app.tooling.methods_finder import load_catalog as load_methods_finder_catalog
 from app.endorsements_loader import load_endorsements
 from app.contact_spam import (
     client_ip,
@@ -51,13 +52,13 @@ from app.contact_spam import (
     submitted_too_fast,
 )
 from app.mail import MailConfigError, MailDeliveryError, send_contact_email
-from app.papers_db import (
-    init_reviews_db,
-    submit_review,
-    get_paper_reviews,
-    get_paper_ratings,
-    get_all_ratings,
-)
+# from app.papers_db import (
+#     init_reviews_db,
+#     submit_review,
+#     get_paper_reviews,
+#     get_paper_ratings,
+#     get_all_ratings,
+# )
 
 blog_bp = Blueprint('blog', __name__)
 
@@ -106,9 +107,9 @@ LEGACY_PROJECT_SLUGS = {
     'tooling__benchmark-qa': 'qa-tool',
     'data__scidata-hub': 'scidata-hub',
 }
-PAPERS_DIR = os.path.join(os.path.dirname(__file__), 'data', 'fingerprints')
+# PAPERS_DIR = os.path.join(os.path.dirname(__file__), 'data', 'fingerprints')
 STATIC_DIR = os.path.join(os.path.dirname(__file__), 'static')
-VITRIOL_DIR = os.path.join(os.path.dirname(__file__), 'blog', 'vitriol')
+# VITRIOL_DIR = os.path.join(os.path.dirname(__file__), 'blog', 'vitriol')
 CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'hello@caria.so')
 
 
@@ -422,315 +423,316 @@ def load_posts(directory):
     return posts
 
 
-def _normalize_paper_domain(domain_str):
-    """Take the first segment of a slash-separated domain string."""
-    if not domain_str:
-        return 'general'
-    return domain_str.split('/')[0].strip().lower().replace(' ', '_')
+# ── Paper fingerprint loaders (disabled with /papers routes) ──
+# def _normalize_paper_domain(domain_str):
+#     """Take the first segment of a slash-separated domain string."""
+#     if not domain_str:
+#         return 'general'
+#     return domain_str.split('/')[0].strip().lower().replace(' ', '_')
 
 
-def _load_fingerprint_file(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
-        return json.load(f)
+# def _load_fingerprint_file(filepath):
+#     with open(filepath, 'r', encoding='utf-8') as f:
+#         return json.load(f)
 
 
-def _paper_summary(data):
-    hypothesis = data.get('hypothesis', {})
-    seed = data.get('seed', {})
-    if isinstance(hypothesis, dict):
-        text = hypothesis.get('core_thesis') or data.get('hypothesis_text') or seed.get('hypothesis') or ''
-    elif isinstance(hypothesis, str):
-        text = hypothesis
-    else:
-        text = data.get('hypothesis_text') or seed.get('hypothesis') or ''
-    return text[:500].strip()
+# def _paper_summary(data):
+#     hypothesis = data.get('hypothesis', {})
+#     seed = data.get('seed', {})
+#     if isinstance(hypothesis, dict):
+#         text = hypothesis.get('core_thesis') or data.get('hypothesis_text') or seed.get('hypothesis') or ''
+#     elif isinstance(hypothesis, str):
+#         text = hypothesis
+#     else:
+#         text = data.get('hypothesis_text') or seed.get('hypothesis') or ''
+#     return text[:500].strip()
 
 
-def _paper_title(data, slug):
-    seed = data.get('seed', {})
-    hypothesis = data.get('hypothesis', {})
-    if isinstance(hypothesis, dict):
-        title = (seed.get('title') or hypothesis.get('title') or '').strip()
-    else:
-        title = (seed.get('title') or '').strip()
-    if not title and isinstance(data.get('hypothesis'), str):
-        raw = data['hypothesis'].strip()
-        title = raw[:140] + ('…' if len(raw) > 140 else '')
-    return title or slug
+# def _paper_title(data, slug):
+#     seed = data.get('seed', {})
+#     hypothesis = data.get('hypothesis', {})
+#     if isinstance(hypothesis, dict):
+#         title = (seed.get('title') or hypothesis.get('title') or '').strip()
+#     else:
+#         title = (seed.get('title') or '').strip()
+#     if not title and isinstance(data.get('hypothesis'), str):
+#         raw = data['hypothesis'].strip()
+#         title = raw[:140] + ('…' if len(raw) > 140 else '')
+#     return title or slug
 
 
-def _paper_listing_fields(data, slug, filepath):
-    """Metadata for cards and headers — no full fingerprint payload."""
-    meta = data.get('_meta', {})
-    seed = data.get('seed', {})
-    hypothesis = data.get('hypothesis', {})
-    claims = data.get('claims', {}).get('final') or data.get('final_claims', [])
-    refs = data.get('literature', {}).get('references', [])
+# def _paper_listing_fields(data, slug, filepath):
+#     """Metadata for cards and headers — no full fingerprint payload."""
+#     meta = data.get('_meta', {})
+#     seed = data.get('seed', {})
+#     hypothesis = data.get('hypothesis', {})
+#     claims = data.get('claims', {}).get('final') or data.get('final_claims', [])
+#     refs = data.get('literature', {}).get('references', [])
 
-    title = _paper_title(data, slug)
-    if isinstance(hypothesis, dict):
-        domain_raw = seed.get('domain') or hypothesis.get('target_domain') or ''
-    else:
-        domain_raw = seed.get('domain') or ''
-    completed = meta.get('completed_at', '')
+#     title = _paper_title(data, slug)
+#     if isinstance(hypothesis, dict):
+#         domain_raw = seed.get('domain') or hypothesis.get('target_domain') or ''
+#     else:
+#         domain_raw = seed.get('domain') or ''
+#     completed = meta.get('completed_at', '')
 
-    return {
-        'slug': slug,
-        'title': title,
-        'domain': _normalize_paper_domain(domain_raw),
-        'date': completed[:10] if completed else '',
-        'summary': _paper_summary(data),
-        'status': meta.get('verdict') or meta.get('status') or 'draft',
-        'run_id': meta.get('run_id') or data.get('run_id', ''),
-        'verdict': meta.get('verdict', ''),
-        'tags': (seed.get('keywords') or [])[:6],
-        'claim_count': len(claims),
-        'literature_count': len(refs),
-        'last_modified': datetime.fromtimestamp(os.path.getmtime(filepath)),
-    }
-
-
-def _summarize_pipeline(pipeline):
-    """Collapse pipeline log into per-loop step summaries."""
-    loops = {}
-    for event in pipeline or []:
-        if event.get('event') != 'node_end':
-            continue
-        state = event.get('state') or {}
-        loop = state.get('loop_count', 0)
-        loops.setdefault(loop, []).append({
-            'node': event.get('node'),
-            'ts': event.get('ts'),
-            'elapsed_s': event.get('elapsed_s'),
-            'claims_active': state.get('claims_active'),
-            'references': state.get('references'),
-            'simulations': state.get('simulation_results'),
-            'verdict': state.get('verdict'),
-            'status': state.get('status'),
-        })
-    return [{'loop': loop, 'steps': steps} for loop, steps in sorted(loops.items())]
+#     return {
+#         'slug': slug,
+#         'title': title,
+#         'domain': _normalize_paper_domain(domain_raw),
+#         'date': completed[:10] if completed else '',
+#         'summary': _paper_summary(data),
+#         'status': meta.get('verdict') or meta.get('status') or 'draft',
+#         'run_id': meta.get('run_id') or data.get('run_id', ''),
+#         'verdict': meta.get('verdict', ''),
+#         'tags': (seed.get('keywords') or [])[:6],
+#         'claim_count': len(claims),
+#         'literature_count': len(refs),
+#         'last_modified': datetime.fromtimestamp(os.path.getmtime(filepath)),
+#     }
 
 
-def _regime_diversity_report(data):
-    """Slim regime_diversity block for paper_report.js."""
-    rd = data.get('regime_diversity') or {}
-    if not rd:
-        return None
-
-    emb = rd.get('embedding_distance') or {}
-    struct = rd.get('structural_distance') or {}
-    summary = rd.get('summary') or {}
-    elements = []
-    for el in (rd.get('elements') or [])[:12]:
-        elements.append({
-            'element': (el.get('element') or '')[:140],
-            'novelty_level': el.get('novelty_level', ''),
-            'prior_art': (el.get('prior_art') or [])[:2],
-        })
-
-    return {
-        'summary': summary,
-        'embedding': {
-            'thesis_distance': emb.get('thesis_distance'),
-            'thesis_similarity': emb.get('thesis_similarity'),
-            'claim_avg_similarity': emb.get('claim_avg_similarity'),
-            'residual_distance_to_centroid': emb.get('residual_distance_to_centroid'),
-        },
-        'structural_distance_score': struct.get('distance_score'),
-        'new_variables_count': len(struct.get('new_variables') or []),
-        'elements': elements,
-        'residual_hypothesis': (rd.get('residual_hypothesis') or '')[:400],
-    }
+# def _summarize_pipeline(pipeline):
+#     """Collapse pipeline log into per-loop step summaries."""
+#     loops = {}
+#     for event in pipeline or []:
+#         if event.get('event') != 'node_end':
+#             continue
+#         state = event.get('state') or {}
+#         loop = state.get('loop_count', 0)
+#         loops.setdefault(loop, []).append({
+#             'node': event.get('node'),
+#             'ts': event.get('ts'),
+#             'elapsed_s': event.get('elapsed_s'),
+#             'claims_active': state.get('claims_active'),
+#             'references': state.get('references'),
+#             'simulations': state.get('simulation_results'),
+#             'verdict': state.get('verdict'),
+#             'status': state.get('status'),
+#         })
+#     return [{'loop': loop, 'steps': steps} for loop, steps in sorted(loops.items())]
 
 
-def _build_report_mock(data):
-    """Quick mock report sections — best-effort from whatever the fingerprint has."""
-    meta = data.get('_meta', {})
-    seed = data.get('seed', {})
-    hypothesis = data.get('hypothesis', {})
-    interpreted = data.get('interpreted_findings') or {}
-    claims_raw = data.get('claims', {}).get('final') or data.get('final_claims', [])
+# def _regime_diversity_report(data):
+#     """Slim regime_diversity block for paper_report.js."""
+#     rd = data.get('regime_diversity') or {}
+#     if not rd:
+#         return None
 
-    status_by_claim = {}
-    if isinstance(interpreted, dict):
-        for item in interpreted.get('claim_interpretations', []):
-            status_by_claim[item.get('claim_id')] = item.get('evidence_status')
+#     emb = rd.get('embedding_distance') or {}
+#     struct = rd.get('structural_distance') or {}
+#     summary = rd.get('summary') or {}
+#     elements = []
+#     for el in (rd.get('elements') or [])[:12]:
+#         elements.append({
+#             'element': (el.get('element') or '')[:140],
+#             'novelty_level': el.get('novelty_level', ''),
+#             'prior_art': (el.get('prior_art') or [])[:2],
+#         })
 
-    claims_brief = []
-    for claim in claims_raw:
-        stmt = claim.get('statement', '')
-        claims_brief.append({
-            'id': claim.get('id'),
-            'type': claim.get('type', 'derived'),
-            'statement': stmt[:280] + ('…' if len(stmt) > 280 else ''),
-            'status': status_by_claim.get(claim.get('id'), claim.get('status') or 'unknown'),
-        })
-
-    simulations = []
-    for sim in data.get('simulation_results', []):
-        simulations.append({
-            'simulation_id': sim.get('simulation_id'),
-            'gap_id': sim.get('gap_id'),
-            'verdict': sim.get('verdict'),
-            'supports_hypothesis': sim.get('supports_hypothesis'),
-            'interpretation': (sim.get('interpretation') or '')[:400],
-            'primary_result': sim.get('primary_result'),
-            'dataset_used': sim.get('dataset_used'),
-        })
-
-    regime = []
-    if isinstance(interpreted, dict):
-        for row in interpreted.get('regime_distances', []):
-            label = row.get('label', '')
-            regime.append({
-                'label': label,
-                'similarity': row.get('similarity_to_centroid'),
-                'distance': row.get('distance_to_centroid'),
-                'is_claim': label.startswith('c') and label[1:].isdigit(),
-                'nearest': (row.get('nearest_papers') or [])[:2],
-            })
-
-    review = data.get('review_summary') or {}
-    if isinstance(review, dict):
-        review = {
-            'overall_verdict': review.get('overall_verdict'),
-            'what_survived': review.get('what_survived', [])[:4],
-            'what_died': review.get('what_died', [])[:4],
-            'summary': (review.get('summary') or '')[:600],
-        }
-
-    seed_text = ''
-    if isinstance(hypothesis, dict):
-        seed_text = hypothesis.get('core_thesis') or seed.get('hypothesis') or ''
-    elif isinstance(hypothesis, str):
-        seed_text = hypothesis
-    else:
-        seed_text = seed.get('hypothesis') or data.get('hypothesis_text') or ''
-
-    return {
-        'seed_id': meta.get('seed_id') or data.get('seed_id') or seed.get('id'),
-        'seed_text': seed_text.strip()[:1200],
-        'scope': hypothesis.get('scope', '') if isinstance(hypothesis, dict) else '',
-        'loops_completed': meta.get('loops_completed', data.get('loops_completed', 0)),
-        'pipeline_loops': _summarize_pipeline(data.get('pipeline', [])),
-        'gradient_history': (data.get('harnesses') or {}).get('gradient_history', []),
-        'claims': claims_brief,
-        'regime_distances': regime,
-        'simulations': simulations,
-        'review_summary': review,
-        'interpreted_direction': interpreted.get('evidential_direction') if isinstance(interpreted, dict) else None,
-        'has_genealogy': bool(data.get('concept_genealogy')),
-        'regime_diversity': _regime_diversity_report(data),
-        'references_count': meta.get('references_count') or data.get('references_count') or len(
-            (data.get('literature') or {}).get('references', [])
-        ),
-    }
+#     return {
+#         'summary': summary,
+#         'embedding': {
+#             'thesis_distance': emb.get('thesis_distance'),
+#             'thesis_similarity': emb.get('thesis_similarity'),
+#             'claim_avg_similarity': emb.get('claim_avg_similarity'),
+#             'residual_distance_to_centroid': emb.get('residual_distance_to_centroid'),
+#         },
+#         'structural_distance_score': struct.get('distance_score'),
+#         'new_variables_count': len(struct.get('new_variables') or []),
+#         'elements': elements,
+#         'residual_hypothesis': (rd.get('residual_hypothesis') or '')[:400],
+#     }
 
 
-def _fingerprint_viz_payload(data, run_path=None, iteration_fn=None):
-    """Slim subset for client-side visualization (concept_genealogy.js)."""
-    return build_genealogy_viz_payload(data, run_path, iteration_fn)
+# def _build_report_mock(data):
+#     """Quick mock report sections — best-effort from whatever the fingerprint has."""
+#     meta = data.get('_meta', {})
+#     seed = data.get('seed', {})
+#     hypothesis = data.get('hypothesis', {})
+#     interpreted = data.get('interpreted_findings') or {}
+#     claims_raw = data.get('claims', {}).get('final') or data.get('final_claims', [])
+
+#     status_by_claim = {}
+#     if isinstance(interpreted, dict):
+#         for item in interpreted.get('claim_interpretations', []):
+#             status_by_claim[item.get('claim_id')] = item.get('evidence_status')
+
+#     claims_brief = []
+#     for claim in claims_raw:
+#         stmt = claim.get('statement', '')
+#         claims_brief.append({
+#             'id': claim.get('id'),
+#             'type': claim.get('type', 'derived'),
+#             'statement': stmt[:280] + ('…' if len(stmt) > 280 else ''),
+#             'status': status_by_claim.get(claim.get('id'), claim.get('status') or 'unknown'),
+#         })
+
+#     simulations = []
+#     for sim in data.get('simulation_results', []):
+#         simulations.append({
+#             'simulation_id': sim.get('simulation_id'),
+#             'gap_id': sim.get('gap_id'),
+#             'verdict': sim.get('verdict'),
+#             'supports_hypothesis': sim.get('supports_hypothesis'),
+#             'interpretation': (sim.get('interpretation') or '')[:400],
+#             'primary_result': sim.get('primary_result'),
+#             'dataset_used': sim.get('dataset_used'),
+#         })
+
+#     regime = []
+#     if isinstance(interpreted, dict):
+#         for row in interpreted.get('regime_distances', []):
+#             label = row.get('label', '')
+#             regime.append({
+#                 'label': label,
+#                 'similarity': row.get('similarity_to_centroid'),
+#                 'distance': row.get('distance_to_centroid'),
+#                 'is_claim': label.startswith('c') and label[1:].isdigit(),
+#                 'nearest': (row.get('nearest_papers') or [])[:2],
+#             })
+
+#     review = data.get('review_summary') or {}
+#     if isinstance(review, dict):
+#         review = {
+#             'overall_verdict': review.get('overall_verdict'),
+#             'what_survived': review.get('what_survived', [])[:4],
+#             'what_died': review.get('what_died', [])[:4],
+#             'summary': (review.get('summary') or '')[:600],
+#         }
+
+#     seed_text = ''
+#     if isinstance(hypothesis, dict):
+#         seed_text = hypothesis.get('core_thesis') or seed.get('hypothesis') or ''
+#     elif isinstance(hypothesis, str):
+#         seed_text = hypothesis
+#     else:
+#         seed_text = seed.get('hypothesis') or data.get('hypothesis_text') or ''
+
+#     return {
+#         'seed_id': meta.get('seed_id') or data.get('seed_id') or seed.get('id'),
+#         'seed_text': seed_text.strip()[:1200],
+#         'scope': hypothesis.get('scope', '') if isinstance(hypothesis, dict) else '',
+#         'loops_completed': meta.get('loops_completed', data.get('loops_completed', 0)),
+#         'pipeline_loops': _summarize_pipeline(data.get('pipeline', [])),
+#         'gradient_history': (data.get('harnesses') or {}).get('gradient_history', []),
+#         'claims': claims_brief,
+#         'regime_distances': regime,
+#         'simulations': simulations,
+#         'review_summary': review,
+#         'interpreted_direction': interpreted.get('evidential_direction') if isinstance(interpreted, dict) else None,
+#         'has_genealogy': bool(data.get('concept_genealogy')),
+#         'regime_diversity': _regime_diversity_report(data),
+#         'references_count': meta.get('references_count') or data.get('references_count') or len(
+#             (data.get('literature') or {}).get('references', [])
+#         ),
+#     }
 
 
-def _paper_from_fingerprint(data, slug, filepath, run_path=None, iteration_fn=None, iteration_count=None):
-    """Build paper dict from loaded fingerprint JSON."""
-    paper = _paper_listing_fields(data, slug, filepath)
-    if run_path:
-        paper['run_path'] = run_path
-        paper['iteration'] = iteration_fn
-        if iteration_count is not None:
-            paper['iteration_count'] = iteration_count
-    return paper
+# def _fingerprint_viz_payload(data, run_path=None, iteration_fn=None):
+#     """Slim subset for client-side visualization (concept_genealogy.js)."""
+#     return build_genealogy_viz_payload(data, run_path, iteration_fn)
 
 
-def load_papers(include_fingerprint=False):
-    """Load fingerprint JSON files — flat files plus latest iteration per run folder."""
-    papers = []
-    seen_slugs = set()
-
-    if not os.path.exists(PAPERS_DIR):
-        os.makedirs(PAPERS_DIR)
-        return papers
-
-    for filename in os.listdir(PAPERS_DIR):
-        if not filename.endswith('.json'):
-            continue
-
-        filepath = os.path.join(PAPERS_DIR, filename)
-        slug = filename[:-5]
-
-        try:
-            data = _load_fingerprint_file(filepath)
-            paper = _paper_from_fingerprint(data, slug, filepath)
-            if include_fingerprint:
-                paper['fingerprint'] = _fingerprint_viz_payload(data)
-                paper['scope'] = (data.get('hypothesis') or {}).get('scope', '')
-            papers.append(paper)
-            seen_slugs.add(slug)
-        except (json.JSONDecodeError, OSError) as e:
-            current_app.logger.error(f"Error loading paper {filepath}: {e}")
-
-    for run in discover_runs():
-        if run['path'] in seen_slugs:
-            continue
-        latest = run['iterations'][-1]
-        filepath = os.path.join(PAPERS_DIR, run['path'].replace('/', os.sep), latest['filename'])
-        try:
-            data = _load_fingerprint_file(filepath)
-            paper = _paper_from_fingerprint(
-                data,
-                run['path'],
-                filepath,
-                run_path=run['path'],
-                iteration_fn=latest['filename'],
-                iteration_count=len(run['iterations']),
-            )
-            if include_fingerprint:
-                paper['fingerprint'] = _fingerprint_viz_payload(
-                    data, run_path=run['path'], iteration_fn=latest['filename']
-                )
-                paper['scope'] = (data.get('hypothesis') or {}).get('scope', '')
-            papers.append(paper)
-            seen_slugs.add(run['path'])
-        except (json.JSONDecodeError, OSError) as e:
-            current_app.logger.error(f"Error loading run paper {filepath}: {e}")
-
-    papers.sort(key=lambda paper: date_sort_key(paper.get('date')), reverse=True)
-    return papers
+# def _paper_from_fingerprint(data, slug, filepath, run_path=None, iteration_fn=None, iteration_count=None):
+#     """Build paper dict from loaded fingerprint JSON."""
+#     paper = _paper_listing_fields(data, slug, filepath)
+#     if run_path:
+#         paper['run_path'] = run_path
+#         paper['iteration'] = iteration_fn
+#         if iteration_count is not None:
+#             paper['iteration_count'] = iteration_count
+#     return paper
 
 
-def load_paper(slug, iteration_fn=None):
-    """Load a single paper by slug or run path, with viz payload attached."""
-    resolved = resolve_paper_filepath(slug, iteration_fn)
-    if not resolved:
-        return None
+# def load_papers(include_fingerprint=False):
+#     """Load fingerprint JSON files — flat files plus latest iteration per run folder."""
+#     papers = []
+#     seen_slugs = set()
 
-    filepath, slug, run_path, iteration = resolved
+#     if not os.path.exists(PAPERS_DIR):
+#         os.makedirs(PAPERS_DIR)
+#         return papers
 
-    try:
-        data = _load_fingerprint_file(filepath)
-        if run_path:
-            data = merge_run_viz_overlay(data, run_path, iteration)
-        run = get_run(run_path) if run_path else None
-        paper = _paper_from_fingerprint(
-            data,
-            slug,
-            filepath,
-            run_path=run_path,
-            iteration_fn=iteration,
-            iteration_count=len(run['iterations']) if run else None,
-        )
-        paper['fingerprint'] = _fingerprint_viz_payload(data, run_path, iteration)
-        paper['report'] = _build_report_mock(data)
-        paper['scope'] = paper['report'].get('scope') or ''
-        if run:
-            paper['iterations'] = run['iterations']
-        if not paper.get('literature_count') and paper['report'].get('references_count'):
-            paper['literature_count'] = paper['report']['references_count']
-        return paper
-    except (json.JSONDecodeError, OSError) as e:
-        current_app.logger.error(f"Error loading paper {filepath}: {e}")
-        return None
+#     for filename in os.listdir(PAPERS_DIR):
+#         if not filename.endswith('.json'):
+#             continue
+
+#         filepath = os.path.join(PAPERS_DIR, filename)
+#         slug = filename[:-5]
+
+#         try:
+#             data = _load_fingerprint_file(filepath)
+#             paper = _paper_from_fingerprint(data, slug, filepath)
+#             if include_fingerprint:
+#                 paper['fingerprint'] = _fingerprint_viz_payload(data)
+#                 paper['scope'] = (data.get('hypothesis') or {}).get('scope', '')
+#             papers.append(paper)
+#             seen_slugs.add(slug)
+#         except (json.JSONDecodeError, OSError) as e:
+#             current_app.logger.error(f"Error loading paper {filepath}: {e}")
+
+#     for run in discover_runs():
+#         if run['path'] in seen_slugs:
+#             continue
+#         latest = run['iterations'][-1]
+#         filepath = os.path.join(PAPERS_DIR, run['path'].replace('/', os.sep), latest['filename'])
+#         try:
+#             data = _load_fingerprint_file(filepath)
+#             paper = _paper_from_fingerprint(
+#                 data,
+#                 run['path'],
+#                 filepath,
+#                 run_path=run['path'],
+#                 iteration_fn=latest['filename'],
+#                 iteration_count=len(run['iterations']),
+#             )
+#             if include_fingerprint:
+#                 paper['fingerprint'] = _fingerprint_viz_payload(
+#                     data, run_path=run['path'], iteration_fn=latest['filename']
+#                 )
+#                 paper['scope'] = (data.get('hypothesis') or {}).get('scope', '')
+#             papers.append(paper)
+#             seen_slugs.add(run['path'])
+#         except (json.JSONDecodeError, OSError) as e:
+#             current_app.logger.error(f"Error loading run paper {filepath}: {e}")
+
+#     papers.sort(key=lambda paper: date_sort_key(paper.get('date')), reverse=True)
+#     return papers
+
+
+# def load_paper(slug, iteration_fn=None):
+#     """Load a single paper by slug or run path, with viz payload attached."""
+#     resolved = resolve_paper_filepath(slug, iteration_fn)
+#     if not resolved:
+#         return None
+
+#     filepath, slug, run_path, iteration = resolved
+
+#     try:
+#         data = _load_fingerprint_file(filepath)
+#         if run_path:
+#             data = merge_run_viz_overlay(data, run_path, iteration)
+#         run = get_run(run_path) if run_path else None
+#         paper = _paper_from_fingerprint(
+#             data,
+#             slug,
+#             filepath,
+#             run_path=run_path,
+#             iteration_fn=iteration,
+#             iteration_count=len(run['iterations']) if run else None,
+#         )
+#         paper['fingerprint'] = _fingerprint_viz_payload(data, run_path, iteration)
+#         paper['report'] = _build_report_mock(data)
+#         paper['scope'] = paper['report'].get('scope') or ''
+#         if run:
+#             paper['iterations'] = run['iterations']
+#         if not paper.get('literature_count') and paper['report'].get('references_count'):
+#             paper['literature_count'] = paper['report']['references_count']
+#         return paper
+#     except (json.JSONDecodeError, OSError) as e:
+#         current_app.logger.error(f"Error loading paper {filepath}: {e}")
+#         return None
 
 
 @blog_bp.route('/')
@@ -770,15 +772,17 @@ def index():
             -n.get('last_modified', 0),
         ),
     )
-    home_notes_limit = 6
-    register_notes = notes_sorted[:home_notes_limit]
-    
-    return render_template('index.html', 
+    register_notes = select_home_register_notes(notes_sorted, limit=8)
+    thread_counts = build_thread_counts(all_notes, registry)
+    thread_chips = [t for t in registry if thread_counts.get(t['slug'], 0) > 0]
+
+    return render_template('index.html',
+                         thread_counts=thread_counts, 
                          recent_posts=posts, 
                          recent_projects=projects,
                          tag_colors=tag_colors,
                          endorsements=load_endorsements(),
-                         registry=registry,
+                         thread_chips=thread_chips,
                          register_notes=register_notes,
                          register_notes_total=len(notes_sorted))
 
@@ -912,11 +916,12 @@ def _cv_download_context():
     }
 
 
-@blog_bp.route('/methods')
-def methods_finder():
-    """Method Finder — filterable research & design methods toolkit."""
-    catalog = load_methods_finder_catalog()
-    return render_template('tooling/methods_finder/index.html', catalog=catalog)
+# # ── Method Finder (disabled) ──
+# @blog_bp.route('/methods')
+# def methods_finder():
+#     """Method Finder — filterable research & design methods toolkit."""
+#     catalog = load_methods_finder_catalog()
+#     return render_template('tooling/methods_finder/index.html', catalog=catalog)
 
 
 def services_enabled(view):
@@ -1040,79 +1045,80 @@ def project_detail(slug):
     )
 
 
-@blog_bp.route('/vitriol', methods=['GET', 'POST'])
-def vitriol():
-    """Secret area requiring an acronym solution to access a list of posts"""
-    correct_solution = "visita interiora terrae rectificando invenies occultum lapidem"
-
-    if request.method == 'POST':
-        solution = request.form.get('solution', '').lower().strip()
-
-        if solution == correct_solution:
-            session['vitriol_solved'] = True
-            vitriol_posts = load_posts(VITRIOL_DIR)
-
-            # Generate tag colors
-            all_tags = sorted(
-                set(tag for post in vitriol_posts for tag in post.get('tags', [])))
-            tag_colors = get_tag_colors(all_tags)
-
-            return render_template('vitriol.html', posts=vitriol_posts, solved=True,
-                                   tags=all_tags, tag_colors=tag_colors)
-        else:
-            return render_template('vitriol.html', error="Incorrect solution. Try again.", solved=False)
-
-    if session.get('vitriol_solved'):
-        vitriol_posts = load_posts(VITRIOL_DIR)
-
-        # Generate tag colors
-        all_tags = sorted(
-            set(tag for post in vitriol_posts for tag in post.get('tags', [])))
-        tag_colors = get_tag_colors(all_tags)
-
-        return render_template('vitriol.html', posts=vitriol_posts, solved=True,
-                               tags=all_tags, tag_colors=tag_colors)
-
-    return render_template('vitriol.html', solved=False)
-
-
-@blog_bp.route('/vitriol/<slug>')
-def vitriol_post(slug):
-    """Show individual vitriol post"""
-    if not session.get('vitriol_solved'):
-        return redirect(url_for('blog.vitriol'))
-
-    posts = load_posts(VITRIOL_DIR)
-    post = next((post for post in posts if post['slug'] == slug), None)
-
-    if not post:
-        abort(404, description="Post not found")
-
-    related_posts = sorted(
-        (other_post for other_post in posts if other_post['slug'] != slug and set(
-            other_post['tags']) & set(post['tags'])),
-        key=lambda p: len(set(p['tags']) & set(post['tags'])),
-        reverse=True
-    )[:3]
-
-    # Generate tag colors for all posts to ensure consistency
-    all_tags = sorted(set(tag for p in posts for tag in p.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
-
-    return render_template('post.html', post=post, related_posts=related_posts,
-                           tag_colors=tag_colors, is_vitriol=True)
-
-
-@blog_bp.route('/how-i-work')
-def how_i_work():
-    """How I Work page"""
-    return render_template('how-i-work.html')
-
-
-@blog_bp.route('/impossible-papers')
-def impossible_papers():
-    """Impossible Papers — system overview and analysis requests."""
-    return render_template('impossible_papers.html')
+# # ── Vitriol, how-i-work, impossible-papers (disabled) ──
+# @blog_bp.route('/vitriol', methods=['GET', 'POST'])
+# def vitriol():
+#     """Secret area requiring an acronym solution to access a list of posts"""
+#     correct_solution = "visita interiora terrae rectificando invenies occultum lapidem"
+#
+#     if request.method == 'POST':
+#         solution = request.form.get('solution', '').lower().strip()
+#
+#         if solution == correct_solution:
+#             session['vitriol_solved'] = True
+#             vitriol_posts = load_posts(VITRIOL_DIR)
+#
+#             # Generate tag colors
+#             all_tags = sorted(
+#                 set(tag for post in vitriol_posts for tag in post.get('tags', [])))
+#             tag_colors = get_tag_colors(all_tags)
+#
+#             return render_template('vitriol.html', posts=vitriol_posts, solved=True,
+#                                    tags=all_tags, tag_colors=tag_colors)
+#         else:
+#             return render_template('vitriol.html', error="Incorrect solution. Try again.", solved=False)
+#
+#     if session.get('vitriol_solved'):
+#         vitriol_posts = load_posts(VITRIOL_DIR)
+#
+#         # Generate tag colors
+#         all_tags = sorted(
+#             set(tag for post in vitriol_posts for tag in post.get('tags', [])))
+#         tag_colors = get_tag_colors(all_tags)
+#
+#         return render_template('vitriol.html', posts=vitriol_posts, solved=True,
+#                                tags=all_tags, tag_colors=tag_colors)
+#
+#     return render_template('vitriol.html', solved=False)
+#
+#
+# @blog_bp.route('/vitriol/<slug>')
+# def vitriol_post(slug):
+#     """Show individual vitriol post"""
+#     if not session.get('vitriol_solved'):
+#         return redirect(url_for('blog.vitriol'))
+#
+#     posts = load_posts(VITRIOL_DIR)
+#     post = next((post for post in posts if post['slug'] == slug), None)
+#
+#     if not post:
+#         abort(404, description="Post not found")
+#
+#     related_posts = sorted(
+#         (other_post for other_post in posts if other_post['slug'] != slug and set(
+#             other_post['tags']) & set(post['tags'])),
+#         key=lambda p: len(set(p['tags']) & set(post['tags'])),
+#         reverse=True
+#     )[:3]
+#
+#     # Generate tag colors for all posts to ensure consistency
+#     all_tags = sorted(set(tag for p in posts for tag in p.get('tags', [])))
+#     tag_colors = get_tag_colors(all_tags)
+#
+#     return render_template('post.html', post=post, related_posts=related_posts,
+#                            tag_colors=tag_colors, is_vitriol=True)
+#
+#
+# @blog_bp.route('/how-i-work')
+# def how_i_work():
+#     """How I Work page"""
+#     return render_template('how-i-work.html')
+#
+#
+# @blog_bp.route('/impossible-papers')
+# def impossible_papers():
+#     """Impossible Papers — system overview and analysis requests."""
+#     return render_template('impossible_papers.html')
 
 
 def _site_base_url():
@@ -1155,7 +1161,7 @@ def sitemap_xml():
         {'loc': f'{base}/about', 'priority': '0.9'},
         {'loc': f'{base}/projects', 'priority': '0.9'},
         {'loc': f'{base}/sketchboard', 'priority': '0.6'},
-        {'loc': f'{base}/methods', 'priority': '0.6'},
+        # {'loc': f'{base}/methods', 'priority': '0.6'},
     ]
     for slug in PROJECT_SERVICES:
         static_pages.append({
@@ -1276,123 +1282,117 @@ def contact():
         )
         return _contact_redirect(fallback)
 
-# ── Papers listing ──────────────────────────────────────
-
-def papers_enabled(view):
-    """404 the fingerprint-backed pages unless ENABLE_PAPERS is set."""
-    @wraps(view)
-    def wrapper(*args, **kwargs):
-        if not current_app.config.get('ENABLE_PAPERS'):
-            abort(404)
-        return view(*args, **kwargs)
-    return wrapper
-
-
-@blog_bp.route('/papers')
-@papers_enabled
-def papers_index():
-    """All findings with aggregate ratings."""
-    papers = load_papers()
-    paper_runs = discover_runs()
-    all_ratings = get_all_ratings()
-
-    for paper in papers:
-        paper['ratings'] = all_ratings.get(paper['slug'], {
-            'count': 0, 'novelty': None, 'rigor': None, 'significance': None
-        })
-
-    all_tags = sorted(set(t for p in papers for t in p.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
-
-    return render_template('papers.html',
-                           papers=papers,
-                           paper_runs=paper_runs,
-                           tag_colors=tag_colors)
-
-
-# ── Regime diversity (iteration radar) ──────────────────
-
-@blog_bp.route('/regime-diversity')
-@papers_enabled
-def regime_diversity():
-    """Compare parent vs child fingerprint in a run folder."""
-    run_path = request.args.get('run', 'neurosciences/neurorehab_run')
-    parent_fn = request.args.get('parent')
-    child_fn = request.args.get('child')
-
-    payload = build_regime_viz_payload(run_path, parent_fn, child_fn)
-    if not payload:
-        abort(404, description="Run or fingerprint pair not found")
-
-    return render_template(
-        'regime_diversity.html',
-        run=payload['run'],
-        parent=payload['parent'],
-        child=payload['child'],
-        radar=payload['radar'],
-    )
-
-
-# ── Paper detail ────────────────────────────────────────
-
-@blog_bp.route('/papers/<path:slug>')
-@papers_enabled
-def paper_detail(slug):
-    """Single finding with fingerprint viz, reviews, and review form."""
-    iteration = request.args.get('iteration')
-    paper = load_paper(slug, iteration_fn=iteration)
-    if not paper:
-        abort(404, description="Paper not found")
-
-    paper['ratings'] = get_paper_ratings(slug)
-    paper['reviews'] = get_paper_reviews(slug)
-
-    all_tags = sorted(set(tag for p in load_papers() for tag in p.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
-
-    return render_template('paper_detail.html',
-                           paper=paper,
-                           tag_colors=tag_colors)
-
-
-# ── Submit review ───────────────────────────────────────
-
-@blog_bp.route('/papers/<path:slug>/review', methods=['POST'])
-@papers_enabled
-def submit_paper_review(slug):
-    """Handle review form submission."""
-    try:
-        novelty = int(request.form.get('novelty', 0))
-        rigor = int(request.form.get('rigor', 0))
-        significance = int(request.form.get('significance', 0))
-
-        # Validate range
-        if not all(1 <= v <= 7 for v in [novelty, rigor, significance]):
-            flash('Ratings must be between 1 and 7.', 'error')
-            return redirect(url_for('blog.paper_detail', slug=slug))
-
-        comment = request.form.get('comment', '')
-        email = request.form.get('email', '')
-        affiliation = request.form.get('affiliation', '')
-        ip_address = request.remote_addr or '0.0.0.0'
-
-        success = submit_review(
-            paper_slug=slug,
-            novelty=novelty,
-            rigor=rigor,
-            significance=significance,
-            comment=comment,
-            email=email,
-            affiliation=affiliation,
-            ip_address=ip_address
-        )
-
-        if success:
-            flash('Review submitted. Thank you.', 'success')
-        else:
-            flash('One review per paper per day.', 'error')
-
-    except (ValueError, TypeError):
-        flash('Invalid input.', 'error')
-
-    return redirect(url_for('blog.paper_detail', slug=slug))
+# # ── Papers / regime-diversity routes (disabled; re-enable loaders + imports above) ──
+#
+# def papers_enabled(view):
+#     """404 the fingerprint-backed pages unless ENABLE_PAPERS is set."""
+#     @wraps(view)
+#     def wrapper(*args, **kwargs):
+#         if not current_app.config.get('ENABLE_PAPERS'):
+#             abort(404)
+#         return view(*args, **kwargs)
+#     return wrapper
+#
+#
+# @blog_bp.route('/papers')
+# @papers_enabled
+# def papers_index():
+#     """All findings with aggregate ratings."""
+#     papers = load_papers()
+#     paper_runs = discover_runs()
+#     all_ratings = get_all_ratings()
+#
+#     for paper in papers:
+#         paper['ratings'] = all_ratings.get(paper['slug'], {
+#             'count': 0, 'novelty': None, 'rigor': None, 'significance': None
+#         })
+#
+#     all_tags = sorted(set(t for p in papers for t in p.get('tags', [])))
+#     tag_colors = get_tag_colors(all_tags)
+#
+#     return render_template('papers.html',
+#                            papers=papers,
+#                            paper_runs=paper_runs,
+#                            tag_colors=tag_colors)
+#
+#
+# @blog_bp.route('/regime-diversity')
+# @papers_enabled
+# def regime_diversity():
+#     """Compare parent vs child fingerprint in a run folder."""
+#     run_path = request.args.get('run', 'neurosciences/neurorehab_run')
+#     parent_fn = request.args.get('parent')
+#     child_fn = request.args.get('child')
+#
+#     payload = build_regime_viz_payload(run_path, parent_fn, child_fn)
+#     if not payload:
+#         abort(404, description="Run or fingerprint pair not found")
+#
+#     return render_template(
+#         'regime_diversity.html',
+#         run=payload['run'],
+#         parent=payload['parent'],
+#         child=payload['child'],
+#         radar=payload['radar'],
+#     )
+#
+#
+# @blog_bp.route('/papers/<path:slug>')
+# @papers_enabled
+# def paper_detail(slug):
+#     """Single finding with fingerprint viz, reviews, and review form."""
+#     iteration = request.args.get('iteration')
+#     paper = load_paper(slug, iteration_fn=iteration)
+#     if not paper:
+#         abort(404, description="Paper not found")
+#
+#     paper['ratings'] = get_paper_ratings(slug)
+#     paper['reviews'] = get_paper_reviews(slug)
+#
+#     all_tags = sorted(set(tag for p in load_papers() for tag in p.get('tags', [])))
+#     tag_colors = get_tag_colors(all_tags)
+#
+#     return render_template('paper_detail.html',
+#                            paper=paper,
+#                            tag_colors=tag_colors)
+#
+#
+# @blog_bp.route('/papers/<path:slug>/review', methods=['POST'])
+# @papers_enabled
+# def submit_paper_review(slug):
+#     """Handle review form submission."""
+#     try:
+#         novelty = int(request.form.get('novelty', 0))
+#         rigor = int(request.form.get('rigor', 0))
+#         significance = int(request.form.get('significance', 0))
+#
+#         # Validate range
+#         if not all(1 <= v <= 7 for v in [novelty, rigor, significance]):
+#             flash('Ratings must be between 1 and 7.', 'error')
+#             return redirect(url_for('blog.paper_detail', slug=slug))
+#
+#         comment = request.form.get('comment', '')
+#         email = request.form.get('email', '')
+#         affiliation = request.form.get('affiliation', '')
+#         ip_address = request.remote_addr or '0.0.0.0'
+#
+#         success = submit_review(
+#             paper_slug=slug,
+#             novelty=novelty,
+#             rigor=rigor,
+#             significance=significance,
+#             comment=comment,
+#             email=email,
+#             affiliation=affiliation,
+#             ip_address=ip_address
+#         )
+#
+#         if success:
+#             flash('Review submitted. Thank you.', 'success')
+#         else:
+#             flash('One review per paper per day.', 'error')
+#
+#     except (ValueError, TypeError):
+#         flash('Invalid input.', 'error')
+#
+#     return redirect(url_for('blog.paper_detail', slug=slug))

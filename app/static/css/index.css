@@ -257,6 +257,22 @@
     justify-content: center;
 }
 
+.home-thread-empty {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-mono, 'Geist Mono', monospace);
+    font-size: 0.75rem;
+    color: var(--c-text-secondary);
+}
+
+.home-thread-empty a {
+    color: var(--c-accent);
+    text-decoration: none;
+}
+
+.home-thread-empty a:hover {
+    text-decoration: underline;
+}
+
 .home-register {
     margin-top: 1.25rem;
     overflow-x: auto;

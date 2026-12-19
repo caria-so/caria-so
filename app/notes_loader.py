@@ -291,6 +291,36 @@ def filter_notes_by_thread(notes, thread_slug):
     return [n for n in notes if n.get('thread', '').lower() == key]
 
 
+def select_home_register_notes(notes_sorted, limit=8):
+    """Homepage sketchboard preview: newest notes, with at least one row per active thread when possible."""
+    if len(notes_sorted) <= limit:
+        return list(notes_sorted)
+
+    chosen = []
+    seen_slugs = set()
+    threads_seen = set()
+
+    for note in notes_sorted:
+        if len(chosen) >= limit:
+            break
+        thread = note.get('thread')
+        if thread and thread not in threads_seen:
+            chosen.append(note)
+            seen_slugs.add(note['slug'])
+            threads_seen.add(thread)
+
+    for note in notes_sorted:
+        if len(chosen) >= limit:
+            break
+        if note['slug'] not in seen_slugs:
+            chosen.append(note)
+            seen_slugs.add(note['slug'])
+
+    rank = {n['slug']: i for i, n in enumerate(notes_sorted)}
+    chosen.sort(key=lambda n: rank[n['slug']])
+    return chosen
+
+
 def get_thread_columns(notes, registry):
     return group_posts_by_thread(notes, registry)
 

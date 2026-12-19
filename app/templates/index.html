@@ -60,17 +60,21 @@
             <h2 id="notes-heading" class="home-h2">Sketchboard</h2>
         </div>
 
-        {% if registry %}
+        {% if thread_chips|length > 0 %}
         <nav class="home-chips" aria-label="Threads" data-home-thread-nav>
             <button type="button" class="home-chip is-active" data-home-thread="" aria-pressed="true" style="--chip-thread: var(--chip-all);">All</button>
-            {% for thread in registry %}
-            <button type="button" class="home-chip" data-home-thread="{{ thread.slug }}" aria-pressed="false" style="--chip-thread: var(--{{ thread.color or 'hatch-neutral' }});">{{ thread.title }}</button>
+            {% for thread in thread_chips %}
+            <button type="button" class="home-chip" data-home-thread="{{ thread.slug }}" data-thread-sketchboard="{{ url_for('blog.sketchboard_thread', thread_slug=thread.slug) }}" aria-pressed="false" style="--chip-thread: var(--{{ thread.color or 'hatch-neutral' }});">{{ thread.title }}</button>
             {% endfor %}
         </nav>
         {% endif %}
 
         {% set register_posts = register_notes %}
         {% include 'partials/_sketchboard_register.html' %}
+        <p class="home-thread-empty" data-home-thread-empty hidden>
+            Nothing from this thread in the preview.
+            <a data-home-thread-empty-link href="{{ url_for('blog.sketchboard_index') }}">Open on sketchboard</a>
+        </p>
         {% if register_notes_total > register_notes|length %}
         <p class="home-notes-foot">
             <a href="{{ url_for('blog.sketchboard_index') }}" class="home-btn home-btn--line">See all on sketchboard</a>
@@ -84,19 +88,35 @@
     var nav = document.querySelector('[data-home-thread-nav]');
     if (!nav) return;
     var rows = document.querySelectorAll('[data-home-thread-row]');
-    nav.addEventListener('click', function (e) {
-        var chip = e.target.closest('[data-home-thread]');
-        if (!chip || !nav.contains(chip)) return;
+    var emptyEl = document.querySelector('[data-home-thread-empty]');
+    var emptyLink = emptyEl && emptyEl.querySelector('[data-home-thread-empty-link]');
+
+    function applyThreadFilter(chip) {
         var slug = chip.getAttribute('data-home-thread');
         nav.querySelectorAll('.home-chip').forEach(function (c) {
             var on = c === chip;
             c.classList.toggle('is-active', on);
             c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        var visible = 0;
         rows.forEach(function (row) {
             var match = !slug || row.getAttribute('data-home-thread-row') === slug;
             row.hidden = !match;
+            if (match) visible += 1;
         });
+        if (emptyEl) {
+            var showEmpty = Boolean(slug) && visible === 0;
+            emptyEl.hidden = !showEmpty;
+            if (showEmpty && emptyLink) {
+                emptyLink.href = chip.getAttribute('data-thread-sketchboard') || emptyLink.href;
+            }
+        }
+    }
+
+    nav.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-home-thread]');
+        if (!chip || !nav.contains(chip)) return;
+        applyThreadFilter(chip);
     });
 })();
 </script>
