@@ -18,6 +18,12 @@
       </div>
 
       <form class="contact-modal__form" action="{{ url_for('blog.contact') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ contact_csrf_token }}">
+        <input type="hidden" name="_form_time" id="contact-form-time" value="">
+        <div class="contact-modal__hp" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input type="text" name="website" id="contact-website" value="" tabindex="-1" autocomplete="off">
+        </div>
         <div class="contact-modal__field">
           <label class="contact-modal__label" for="contact-name">Name</label>
           <input class="contact-modal__input" type="text" id="contact-name" name="name" placeholder="Your name" autocomplete="name">
@@ -62,6 +68,10 @@
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      const formTime = modal.querySelector('#contact-form-time');
+      if (formTime) {
+        formTime.value = String(Date.now() / 1000);
+      }
       const emailField = modal.querySelector('#contact-email');
       if (emailField) {
         window.setTimeout(function () { emailField.focus(); }, 100);

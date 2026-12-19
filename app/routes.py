@@ -1,8 +1,21 @@
 import hashlib
 import json
 import os
+import secrets
 import yaml
-from flask import Blueprint, render_template, request, abort, current_app, session, redirect, url_for, flash, Response, jsonify
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    abort,
+    current_app,
+    session,
+    redirect,
+    url_for,
+    flash,
+    Response,
+    jsonify,
+)
 from datetime import datetime
 from functools import wraps
 
@@ -28,6 +41,15 @@ from app.notes_loader import (
 from app.notes_threads import build_thread_counts
 from app.tooling.methods_finder import load_catalog as load_methods_finder_catalog
 from app.endorsements_loader import load_endorsements
+from app.contact_spam import (
+    client_ip,
+    honeypot_triggered,
+    is_duplicate_submission,
+    message_looks_spammy,
+    rate_limit_ok,
+    remember_submission,
+    submitted_too_fast,
+)
 from app.mail import MailConfigError, MailDeliveryError, send_contact_email
 from app.papers_db import (
     init_reviews_db,
@@ -1169,12 +1191,38 @@ def sitemap_xml():
     )
 
 
+def _contact_spam_accept(fallback):
+    """Pretend success so automated senders do not adapt."""
+    flash('Thank you for your message! I\'ll get back to you within 24 hours.', 'success')
+    return _contact_redirect(fallback)
+
+
 @blog_bp.route('/contact', methods=['POST'])
 def contact():
     """Handle contact form submissions — sends notification to CONTACT_EMAIL."""
     fallback = request.referrer or url_for('blog.index')
 
     try:
+        token = request.form.get('csrf_token', '')
+        if not token or token != session.get('contact_csrf'):
+            current_app.logger.warning('Contact form rejected: bad CSRF token')
+            flash('Your session expired. Please open the form again and retry.', 'error')
+            return _contact_redirect(fallback)
+
+        if honeypot_triggered(request.form):
+            current_app.logger.info('Contact form honeypot tripped from %s', client_ip(request))
+            return _contact_spam_accept(fallback)
+
+        ip = client_ip(request)
+        if not rate_limit_ok(ip):
+            current_app.logger.warning('Contact form rate-limited for %s', ip)
+            flash('Too many messages in a short time. Please try again later or email directly.', 'error')
+            return _contact_redirect(fallback)
+
+        if submitted_too_fast(request.form):
+            current_app.logger.info('Contact form timing check tripped from %s', ip)
+            return _contact_spam_accept(fallback)
+
         name = request.form.get('name', '').strip()
         email = request.form.get('email', '').strip()
         company = request.form.get('company', '').strip()
@@ -1194,6 +1242,14 @@ def contact():
             flash('Message is too long. Please keep it under 10,000 characters.', 'error')
             return _contact_redirect(fallback)
 
+        if message_looks_spammy(message):
+            current_app.logger.info('Contact form spam heuristics tripped from %s', ip)
+            return _contact_spam_accept(fallback)
+
+        if is_duplicate_submission(email, message):
+            current_app.logger.info('Contact form duplicate from %s', ip)
+            return _contact_spam_accept(fallback)
+
         if not name:
             name = 'Anonymous'
 
@@ -1208,6 +1264,8 @@ def contact():
             body=_build_contact_body(form_type, name, email, company, service, budget, message),
         )
 
+        remember_submission(email, message)
+        session['contact_csrf'] = secrets.token_hex(16)
         current_app.logger.info('Contact email sent for %s (%s)', name, email)
         flash('Thank you for your message! I\'ll get back to you within 24 hours.', 'success')
         return _contact_redirect(fallback)

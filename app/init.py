@@ -1,6 +1,7 @@
 import logging
 import os
-from flask import Flask, redirect, render_template, request
+import secrets
+from flask import Flask, redirect, render_template, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 _APP_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -93,11 +94,14 @@ def create_app():
     def inject_media_helpers():
         raw = request.cookies.get('theme', '')
         html_theme = raw if raw in ('dark', 'light') else 'light'
+        if 'contact_csrf' not in session:
+            session['contact_csrf'] = secrets.token_hex(16)
         return {
             'media_variants': media_variants,
             'site_url': app.config['SITE_URL'],
             'contact_email': app.config['CONTACT_EMAIL'],
             'html_theme': html_theme,
+            'contact_csrf_token': session['contact_csrf'],
         }
 
     @app.after_request
