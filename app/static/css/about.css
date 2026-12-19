@@ -1,8 +1,94 @@
 /* ══ ABOUT — portrait treatment + page-specific tweaks (hero shell → index.css + styles.css) ══ */
 
-/* Affiliation grid — same markup as homepage (partials/_home_affiliation_logos.html) */
+/* Affiliation logos — inline scroll row (like endorsements), no grid borders */
 .home-about-hero-logos {
+    overflow-x: visible;
     padding-block: clamp(0.35rem, 1.25vw, 0.75rem) clamp(2rem, 4vw, 2.75rem);
+}
+
+.home-about-hero-logos.home-logos--scroll .home-logos-scroll-viewport {
+    position: relative;
+    --home-logos-fade: var(--c-background);
+}
+
+.home-about-hero-logos.home-logos--scroll .home-logos-scroll-viewport::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: clamp(3.5rem, 14vw, 9rem);
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to left,
+        var(--home-logos-fade) 0%,
+        var(--home-logos-fade) 22%,
+        color-mix(in srgb, var(--home-logos-fade) 92%, transparent) 50%,
+        color-mix(in srgb, var(--home-logos-fade) 50%, transparent) 78%,
+        transparent 100%
+    );
+}
+
+.home-about-hero-logos .home-logos-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(1.75rem, 4.5vw, 3rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    margin-left: max(0px, calc((100vw - min(80rem, 100vw)) / 2 + var(--home-gutter, 2rem)));
+    margin-right: 0;
+    padding: 0.15rem 0 0.5rem;
+    padding-right: clamp(3.5rem, 14vw, 9rem);
+}
+
+/* ── About inline scrollbars (affiliation logos + endorsements row)
+   Tweak: --abt-scroll-h, --abt-scroll-thumb, --abt-scroll-thumb-hover ── */
+.home-about-hero-logos .home-logos-row,
+.home-endorse--scroll .endorse-marquee--scroll {
+    --abt-scroll-h: 3px;
+    --abt-scroll-thumb: color-mix(in srgb, var(--c-accent) 50%, var(--c-border));
+    --abt-scroll-thumb-hover: var(--c-accent);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--abt-scroll-thumb) transparent;
+}
+
+.home-about-hero-logos .home-logos-row::-webkit-scrollbar,
+.home-endorse--scroll .endorse-marquee--scroll::-webkit-scrollbar {
+    height: var(--abt-scroll-h);
+}
+
+.home-about-hero-logos .home-logos-row::-webkit-scrollbar-track,
+.home-endorse--scroll .endorse-marquee--scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.home-about-hero-logos .home-logos-row::-webkit-scrollbar-thumb,
+.home-endorse--scroll .endorse-marquee--scroll::-webkit-scrollbar-thumb {
+    background: var(--abt-scroll-thumb);
+    border-radius: 999px;
+}
+
+.home-about-hero-logos .home-logos-row::-webkit-scrollbar-thumb:hover,
+.home-endorse--scroll .endorse-marquee--scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--abt-scroll-thumb-hover);
+}
+
+.home-about-hero-logos .home-logo {
+    flex: 0 0 auto;
+    min-height: 0;
+    border: 0;
+    padding: 0;
+}
+
+.home-about-hero-logos .home-logo img {
+    max-height: 96px;
+    width: auto;
+    object-fit: contain;
 }
 
 .home-hero .abt-portrait {

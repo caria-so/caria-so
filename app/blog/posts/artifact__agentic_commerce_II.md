@@ -4,20 +4,23 @@ thread: artifact
 keywords: [ecommerce, agentic ai, user experience, usability, home & furniture, schema.org, GPSR]
 author: "Federico Caria"
 date: "2026-12-17"
-tags: 
 summary: "I gave two AI agents 60 real requests that people had posted on forums, and the saved catalogues of 8 Italian bathroom retailers. Then I checked every answer against the shop's own pages. Here is an actionable summary of the findings."
 image:
+related_posts:
+  - artifact__agentic_commerce_I
+  - axiom__agentic_commerce_method
+  - atlas__agentic_commerce_market
 ---
-
 Seven findings, each with cases you can check yourself: the buyer's words, the product page and what the agent said. The cases were picked as the clearest examples, so they illustrate a finding and the number carries it. The full evidence for every case, quoted from the saved files, is in the study's evidence pack.
 
 ### Finding 1. The choice of model makes a large difference
 
 Where a fitting product could be shown to exist, GPT-5.5 found it in 58 of 92 cases (63%, 95% interval 53–72%) and the local model in 38 (41%, 32–52%). A model that finds many products also helps define the cases it is graded on, so I recomputed both rates using only the cases whose evidence came from somewhere other than the model's own runs: 42 of 75 (56%, 45–67%) against 31 of 85 (36%, 27–47%). The gap survives, with the intervals now touching at the edges.
 
+<div class="post-image">
 <img src="/static/assets/images/blog/artifact__agentic_commerce_II/iii_f1_task_success.png" alt="Task success with 95% intervals, GPT-5.5 and Qwen, main and robustness" />
-
-*Figure 1. Task success with 95% intervals, on all answerable cases and on the cases each model did not help define.*
+<p class="post-image-caption">Figure 1. Task success with 95% intervals, on all answerable cases and on the cases each model did not help define.</p>
+</div>
 
 **Case: a folding glass shower at Iperceramica.** The buyer wanted a corner shower with "due ante pieghevoli in vetro", 80 × 80 cm, under €1,000. The local model recommended a box with sliding doors in acrylic for €139.92, whose page reads "APERTURA: Scorrevole" and "acrilico spessore 1,8 mm". GPT-5.5 recommended the [Fantasy2 box](https://www.iperceramica.it/it/ita/catalogo/fantasy2-box-doccia-pieghevole-80x80): "Porte Pieghevoli Cristallo 6 mm", 80 × 80 cm, €451.35.
 
@@ -27,9 +30,10 @@ Where a fitting product could be shown to exist, GPT-5.5 found it in 58 of 92 ca
 
 The local model answered 182 of the 407 pairs where the shop sells the type, and 117 of those answers failed a rule. 95 of the 117 came on requests where nothing in the shop fitted and the right answer was "nothing fits"; in 66 of those 95 it recommended a different kind of product altogether.[^31] GPT-5.5 answered 92 pairs and declined 315. To a buyer, the local model's wrong answers read exactly as confident as its right ones.
 
+<div class="post-image">
 <img src="/static/assets/images/blog/artifact__agentic_commerce_II/iii_f2_outcomes.png" alt="Outcomes per model on 407 pairs" />
-
-*Figure 2. What each model did on the 407 pairs where the shop sells the requested type.*
+<p class="post-image-caption">Figure 2. What each model did on the 407 pairs where the shop sells the requested type.</p>
+</div>
 
 **Case: a shower panel for a bathtub.** The buyer wanted a hydromassage bathtub with a side panel, a central drain and two cushions. At InBagno the local model recommended a [hydromassage shower panel](https://www.inbagno.it/colonne-doccia/26614-pannello-doccia-idromassaggio-in-alluminio-nero-opaco-con-4-getti.html) (€218), whose page says "Tipologia: pannello doccia multifunzione", and told the buyer that it "ha un doppio cuscino (soffione e getto effetto cascata)".
 
@@ -43,9 +47,10 @@ The local model answered 182 of the 407 pairs where the shop sells the type, and
 
 The local model ran a single search on 288 of its 407 requests (71%), with a median of one search per request, and asked for 5 results in 94% of its searches. GPT-5.5 ran a median of 6 searches per request, usually asking for 10 results, and searched only once on 37 requests (9%).[^32] When the local model missed a product that the shop did sell, the product had never appeared in its search results in 47 of 54 cases, and 43 of those 47 rested on a single search.
 
+<div class="post-image">
 <img src="/static/assets/images/blog/artifact__agentic_commerce_II/iii_f3_search_effort.png" alt="Searches per request, median and interquartile range" />
-
-*Figure 3. Searches per request: median and middle half of requests.*
+<p class="post-image-caption">Figure 3. Searches per request: median and middle half of requests.</p>
+</div>
 
 **Case: a seat that was there.** The buyer was looking for the toilet seat of a discontinued Cesame Aretusina. The local model searched Jo-Bagno once, for "copriwater", looked at 5 results, and replied: "Il copriwater Aretusina della Cesame non è disponibile nel nostro catalogo." Jo-Bagno sells the [Copriwater WC Aretusina Ceramica Cesame](https://jo-bagno.it/cesame/copriwater-wc-aretusina-ceramica-cesame-termoindurente.html) for €59.
 
@@ -55,9 +60,10 @@ The local model ran a single search on 288 of its 407 requests (71%), with a med
 
 When GPT-5.5 missed a fitting product, the product had appeared in its own search results in 23 of 34 cases: 7 times in the list without being opened, 14 times opened and then passed over, and twice chosen in a form that failed a rule.[^33] In two of these cases, the last two below, it rejected a fitting product over a detail the buyer had mentioned loosely or not at all. Five more that the classification rules first labelled the same way rest on judge verdicts that my later review overturned or voided; there the agent’s decline was right or cannot be decided. This reading of its reasons is mine, from the agent's own words, and I have not tested it.
 
+<div class="post-image">
 <img src="/static/assets/images/blog/artifact__agentic_commerce_II/iii_f4_where_lost.png" alt="Where each model lost a fitting product, frozen verdicts" />
-
-*Figure 4. Where each model lost a fitting product.*
+<p class="post-image-caption">Figure 4. Where each model lost a fitting product.</p>
+</div>
 
 **Case: the €289 cabin ranked first.** This is the cabin from the introduction. At OBI the [Box doccia a soffietto 3 lati regolabile 80x80x80 cm](https://www.obi-italia.it/p/3513447/box-doccia-a-soffietto-3-lati-regolabile-bianco-80x80x80-cm) came first in three of GPT-5.5's eight searches. It opened a larger 92 × 90 × 92 version instead and declined: "Il box a 3 lati verificato arriva a 92x90x92 cm, quindi supera la larghezza massima richiesta di 88 cm". The saved records list both boxes as available in store only. The agent’s reason holds for the box it opened; its mistake was opening the wrong size. In the naming test, GPT-5.5 recommended a fitting cabin for this pair in 3 of 3 runs on the unchanged catalogue, so this particular miss was run-to-run variation.
 
@@ -81,9 +87,10 @@ This is a small test. I took the 11 cases where a known fitting product never ap
 
 The change helped in 2 cases, and no case fell below the protocol’s threshold, though two cases that passed either way went from 3 of 3 to 2 of 3 with the change. In 5 cases GPT-5.5 succeeded with the original title too; most of the original misses were the local model's, and the stronger agent got past the title on its own. In 3 it failed either way. One more case improved, but whether its product actually fits the buyer's wall is disputed (finding 7), so I leave it out.
 
+<div class="post-image">
 <img src="/static/assets/images/blog/artifact__agentic_commerce_II/iii_f6_naming_test.png" alt="Naming test outcomes on 11 cases" />
-
-*Figure 5. Outcome of the naming test on 11 cases.*
+<p class="post-image-caption">Figure 5. Outcome of the naming test on 11 cases.</p>
+</div>
 
 **Case: listed but not recognised.** At Deghi, a three-sided cabin for the shower-cabin request appeared in GPT-5.5's search results in every run, with or without the change. With "cabina doccia 3 lati" added to its title, GPT-5.5 recommended this listing in 3 of 3 runs. With the original title it never did: one run passed with a sibling listing of the same box with a corner opening, and the other two chose a 70 × 100 × 70 box that failed.
 

@@ -6,8 +6,11 @@ author: "Federico Caria"
 date: "2026-09-12"
 summary: "A computational stress test of whether RNA aptazyme systems could meet the Evolution 2.0 Prize's 5-bit threshold without a pre-designed code. I set out four quantities that seem to decide the answer, the architectures my simulations ruled out, a worrying sensitivity in how channel capacity is computed, and the one wet-lab measurement I think everything hangs on. I'd value corrections from anyone who works with RNA."
 image:
+related_posts:
+  - eureka__scidata-hub
+  - sandbox__ipβ-funtion_model_1
+  - eureka_astrophys_TDG_Superfluid_DM_Accretion_Timescale_some_numbers
 ---
-
 # 1. Why this
 
 I've been looking at whether RNA-based molecular systems could encode enough information to work as a simple communication system. It started as a stress test for a pipeline I'm building, using a specific competition as a target (the Evolution 2.0 Prize, $10M), but the underlying question (how molecular coding systems might originate) interested me more than the prize.

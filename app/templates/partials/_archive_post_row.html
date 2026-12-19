@@ -24,9 +24,6 @@
                class="arc-post-tag"
                style="--tag-color: {{ post_accent }};">{{ post.thread_title or post.thread }}</a>
             {% endif %}
-            {% if post.thread_source and post.thread_source != 'manual' %}
-            <span class="arc-post-tag arc-post-tag--muted">suggested</span>
-            {% endif %}
         </div>
 
         <h2 class="arc-post-title">

@@ -4,11 +4,13 @@ thread: ignite
 keywords: [hci, xai]
 author: "Federico Caria"
 date: "2026-07-12"
-tags: 
 summary: "Six recommendations by stanford HAI - Human-Centered LLM Strategy"
 image:
+related_posts:
+  - sandbox__anti-syncophancy
+  - ignite_generalist_researcher_reads_code
+  - sandbox__usability_on_steroids
 ---
-
 # The Stanford HAI Brief That Barely Mentions LLMs
 
 I read on LinkedIn that the Palantir CEO took heat for admitting enterprise AI isn't really taking off yet—turns out rewriting complex workflows with maximalist "intelligence" layers can double your bill compared to the workers you replaced. Everyone is unhappy. Then this week a brief from [Stanford HAI](https://hai.stanford.edu/) landed: [*Human-Centered LLM Strategy*](https://hai.stanford.edu/industry/human-centered-large-language-models). Reading it, I kept waiting for the section on architectures, training recipes, or benchmark hacking. It never really arrives.

@@ -4,11 +4,12 @@ thread: ignite
 keywords: [vibe]
 author: "Federico Caria"
 date: "2026-08-14"
-tags:
 summary: "What I noticed while building interfaces with AI coding agents: putting a deliberately oversized version of the interface on screen showed me gaps in the backend specification that I had missed when reading it."
 image:
+related_posts:
+  - ignite_generalist_researcher_reads_code
+  - ignite__stanford_brief
 ---
-
 Luke Wroblewski has argued that design used to run ahead of engineering because mockups were cheap and working software wasn't. Agree. Coding agents have narrowed that gap, and (hopefully) working software can now appear almost as fast as a mockup. I think there's a second reversal hidden inside that one: I've started building the interface first to find out what the backend actually needs to do.
 
 I do this when something comes up that wasn't specified in advance and ends up touching the architecture. I mock the add-on states first, every one I can think of. It costs more AI usage than a minimal version, but when a wrong assumption in the data model would be expensive to fix later, I think it's worth it. Then I look for the places where the interface breaks. An interface has to *do* things, so it has to turn every assumption in the specification into something concrete, and the breaks show where the specification is missing something.

@@ -4,11 +4,13 @@ thread: ignite
 keywords: [HCI, IIS, interaction design, artificial intelligence, generalist designer]
 author: "Federico Caria"
 date: "2025-07-12"
-tags:
 summary: "Human–AI systems break most of the assumptions interface design was built on. Somebody has to own that problem whole, and I don't think we have a name for them yet."
 image:
+related_posts:
+  - ignite__stanford_brief
+  - sandbox__usability_on_steroids
+  - ignite__frontend-as-backend-specs
 ---
-
 Human–AI interaction raises problems that older interfaces mostly avoided, or never raised with such urgency. Among them:
 
 1. **Control.** AI systems are complex, dynamic systems. Users struggle to link their actions to outcomes.

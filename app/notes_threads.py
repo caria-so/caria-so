@@ -55,12 +55,30 @@ def parse_manual_thread(meta):
     return value or None
 
 
+def _normalize_string_list(raw):
+    """YAML list or comma-separated string → stripped strings."""
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        raw = [part.strip() for part in raw.split(',')]
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for item in raw:
+        if item is None:
+            continue
+        value = str(item).strip()
+        if value and value not in out:
+            out.append(value)
+    return out
+
+
 def parse_keywords(meta):
-    """Manual keywords from frontmatter."""
+    """Topic keywords — shown on the post and used in sketchboard search."""
+    keywords = []
     raw = meta.get('keywords') or []
     if isinstance(raw, str):
         raw = [part.strip() for part in raw.split(',')]
-    keywords = []
     for item in raw:
         if not item:
             continue
@@ -68,6 +86,28 @@ def parse_keywords(meta):
         if word and word not in keywords:
             keywords.append(word)
     return keywords
+
+
+def parse_search_terms(meta):
+    """
+    Extra sketchboard search terms only (not shown on the page).
+    Accepts `search_terms`; legacy `tags` is still read for older posts.
+    """
+    if meta.get('search_terms') is not None:
+        return [s.lower() for s in _normalize_string_list(meta.get('search_terms'))]
+    if meta.get('tags') is not None:
+        return [s.lower() for s in _normalize_string_list(meta.get('tags'))]
+    return []
+
+
+def parse_related_post_slugs(meta):
+    """
+    Optional `related_posts` slugs for the footer block.
+    Returns None when the key is absent (fall back to same-thread siblings).
+    """
+    if 'related_posts' not in meta:
+        return None
+    return _normalize_string_list(meta.get('related_posts') or [])
 
 
 def normalize_thread_slug(slug, registry):
@@ -140,7 +180,7 @@ def group_posts_by_thread(posts, registry):
             **thread,
             'posts': thread_posts,
             'count': len(thread_posts),
-            'suggested_count': sum(1 for p in thread_posts if p.get('thread_source') != 'manual'),
+            'suggested_count': 0,
         })
     return columns
 

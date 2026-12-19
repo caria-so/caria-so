@@ -1,6 +1,19 @@
-{# Affiliation logo grid — index about-snippet, about hero #}
-<section class="home-logos{% if home_logos_class %} {{ home_logos_class }}{% endif %}"
+{# Affiliation logos — grid on index snippet; horizontal scroll on about hero #}
+<section class="home-logos{% if home_logos_class %} {{ home_logos_class }}{% endif %}{% if home_logos_scroll|default(false) %} home-logos--scroll{% endif %}"
          aria-label="Affiliations">
+{% if home_logos_scroll|default(false) %}
+    <div class="home-logos-scroll-viewport">
+        <div class="home-logos-row" role="list">
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/eu_commission.png') }}" alt="European Commission"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/marie_curie.png') }}" alt="Marie Skłodowska-Curie Actions"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/cologne_uni.png') }}" alt="University of Cologne"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/sapienza_uni.png') }}" alt="Sapienza University of Rome"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/baymard_institute.png') }}" alt="Baymard Institute"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/conicet.png') }}" alt="CONICET"></div>
+            <div class="home-logo" role="listitem"><img src="{{ url_for('static', filename='assets/icons/customers/cicus.png') }}" alt="CICUS"></div>
+        </div>
+    </div>
+{% else %}
     <div class="home-wrap">
         <div class="home-logos-grid">
             <div class="home-logo"><img src="{{ url_for('static', filename='assets/icons/customers/eu_commission.png') }}" alt="European Commission"></div>
@@ -12,4 +25,5 @@
             <div class="home-logo"><img src="{{ url_for('static', filename='assets/icons/customers/cicus.png') }}" alt="CICUS"></div>
         </div>
     </div>
+{% endif %}
 </section>

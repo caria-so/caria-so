@@ -27,7 +27,7 @@
                 </td>
                 {% endif %}
                 <td class="cell-mono">
-                    {% if post.thread_source and post.thread_source != 'manual' %}suggested{% elif post.date %}{{ post.date }}{% else %}—{% endif %}
+                    {% if post.date %}{{ post.date }}{% else %}—{% endif %}
                 </td>
             </tr>
             {% else %}

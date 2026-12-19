@@ -4,55 +4,91 @@ thread: axiom
 keywords: [ux research, heuristic evaluation, evaluator effect, data quality, usability]
 author: "Federico Caria"
 date: "2026-11-24"
-tags:
 summary: "Heuristic evaluation is built for a handful of experts looking at one interface. At hundreds of sites, over years, you can't average disagreement out afterwards. It has to be held down before it happens: by the protocol, and by QA that can see where the criterion is being read differently."
 image:
+related_posts:
+  - sandbox__usability_on_steroids
+  - axiom__agentic_commerce_method
 sections:
-  - id: benchmark-built
-    type: methodology
-    label: Methodology
-    title: How a Baymard benchmark is built
-    content: |
-      <p>Baymard publishes its methodology. The part that matters for what follows is small: the scorecard is a closed list of guidelines, one reviewer scores each site, and the scores accumulate over years against a normalisation that tracks the field, not the criterion.</p>
-    detail_label: The published method
-    case_study:
-      method: |
-        <p>The research runs in three stages, and the benchmark itself is the third.</p>
-        <p><strong>1. Usability testing.</strong> Large-scale qualitative usability testing with participants on live sites.</p>
-        <p><strong>2. Guidelines.</strong> The findings are distilled into usability guidelines: 822 at the last published count. Each one also records how severe the problem is and how often participants ran into it.</p>
-        <p><strong>3. Heuristic evaluation.</strong> Those 822 guidelines become the review heuristics and the scoring parameters. Baymard reports 54 rounds of manual benchmarking covering 344 top-grossing US and European sites.</p>
-      decisions: |
-        <p><strong>Compliance rating.</strong> For each guideline a reviewer records how far the site adheres to it: Adhered High, Adhered Low, Neutral, Issue Resolved, Violated Low, Violated High, or N/A. It is set according to Baymard's "How to Review" protocol, after accounting for the site's context and target audience.</p>
-        <p><strong>Theme scores.</strong> Scores are summed across the guidelines in a theme — typically 50 to 130 guidelines, across 7 overarching themes — then divided by the number of applicable guidelines, so that N/A does not influence the score.</p>
-        <p><strong>Normalisation.</strong> Each theme score is normalised by a factor Baymard calls self-healing. Half of it comes from a state-of-the-art implementation definition set by senior staff from the underlying usability test data; the other half from how the 344 benchmarked sites are distributed. Because the second half moves as sites improve, what counts as poor, mediocre, decent, good or perfect rises over time. This is what allows comparison across themes and across benchmark years.</p>
-      evidence:
-        - image: /static/assets/images/blog/axiom__what_breaks_heuristic_eval/benchmark_plot.png
-          caption: Each row is a theme, each dot a site. The product is this picture of relative position. The rest of this post is about whether those positions remain comparable.
-      metrics:
-        - label: Usability guidelines
-          before: "—"
-          after: "822"
-        - label: Sites benchmarked
-          before: "—"
-          after: "344"
-        - label: Benchmark rounds
-          before: "—"
-          after: "54"
-        - label: Weighted performance scores
-          before: "—"
-          after: "275,000+"
-        - label: Annotated examples
-          before: "—"
-          after: "175,000+"
-  - id: readiness-cta
-    type: callout
-    title: The evaluator in the readiness study isn't a person.
-    content: |
-      <p>The interpretative gap is still there. If you need an analytical method to stay comparable at scale — human reviewers or an agent — I can help you design the protocol and the QA around it.</p>
-    button: Get in touch
----
+- id: benchmark-built
+  type: methodology
+  label: Methodology
+  title: How a Baymard benchmark is built
+  content: '<p>Baymard publishes its methodology. The part that matters for what follows
+    is small: the scorecard is a closed list of guidelines, one reviewer scores each
+    site, and the scores accumulate over years against a normalisation that tracks
+    the field, not the criterion.</p>
 
-For about eight years I worked on evaluating e-commerce user experience at scale, at Baymard Institute. Their output is called a *benchmark*, and the method inside it, as their published methodology says plainly, is **heuristic evaluation**: experts inspecting an interface against a fixed set of criteria and recording where it falls short. Does this site let you check out as a guest? Is the error message next to the field it refers to? Thousands of small judgments, across hundreds of sites in the same niche, all scored against the same scorecard. The judgments themselves were rarely the hard part. Scale that to hundreds of sites over several years and the thing that decays isn't the judgments but their comparability. I'm writing this now because in the [readiness study](/post/ecommerce__ecommerce_readiness_method) the evaluator isn't a person at all, and that turns out to change less than I expected.
+    '
+  detail_label: The published method
+  case_study:
+    method: '<p>The research runs in three stages, and the benchmark itself is the
+      third.</p>
+
+      <p><strong>1. Usability testing.</strong> Large-scale qualitative usability
+      testing with participants on live sites.</p>
+
+      <p><strong>2. Guidelines.</strong> The findings are distilled into usability
+      guidelines: 822 at the last published count. Each one also records how severe
+      the problem is and how often participants ran into it.</p>
+
+      <p><strong>3. Heuristic evaluation.</strong> Those 822 guidelines become the
+      review heuristics and the scoring parameters. Baymard reports 54 rounds of manual
+      benchmarking covering 344 top-grossing US and European sites.</p>
+
+      '
+    decisions: '<p><strong>Compliance rating.</strong> For each guideline a reviewer
+      records how far the site adheres to it: Adhered High, Adhered Low, Neutral,
+      Issue Resolved, Violated Low, Violated High, or N/A. It is set according to
+      Baymard''s "How to Review" protocol, after accounting for the site''s context
+      and target audience.</p>
+
+      <p><strong>Theme scores.</strong> Scores are summed across the guidelines in
+      a theme — typically 50 to 130 guidelines, across 7 overarching themes — then
+      divided by the number of applicable guidelines, so that N/A does not influence
+      the score.</p>
+
+      <p><strong>Normalisation.</strong> Each theme score is normalised by a factor
+      Baymard calls self-healing. Half of it comes from a state-of-the-art implementation
+      definition set by senior staff from the underlying usability test data; the
+      other half from how the 344 benchmarked sites are distributed. Because the second
+      half moves as sites improve, what counts as poor, mediocre, decent, good or
+      perfect rises over time. This is what allows comparison across themes and across
+      benchmark years.</p>
+
+      '
+    evidence:
+    - image: /static/assets/images/blog/axiom__what_breaks_heuristic_eval/benchmark_plot.png
+      caption: Each row is a theme, each dot a site. The product is this picture of
+        relative position. The rest of this post is about whether those positions
+        remain comparable.
+    metrics:
+    - label: Usability guidelines
+      before: —
+      after: '822'
+    - label: Sites benchmarked
+      before: —
+      after: '344'
+    - label: Benchmark rounds
+      before: —
+      after: '54'
+    - label: Weighted performance scores
+      before: —
+      after: 275,000+
+    - label: Annotated examples
+      before: —
+      after: 175,000+
+- id: readiness-cta
+  type: callout
+  title: The evaluator in the readiness study isn't a person.
+  content: '<p>The interpretative gap is still there. If you need an analytical method
+    to stay comparable at scale — human reviewers or an agent — I can help you design
+    the protocol and the QA around it.</p>
+
+    '
+  button: Get in touch
+---
+For about eight years I worked on evaluating e-commerce user experience at scale, at Baymard Institute. Their output is called a *benchmark*, and the method inside it, as their published methodology says plainly, is **heuristic evaluation**: experts inspecting an interface against a fixed set of criteria and recording where it falls short. Does this site let you check out as a guest? Is the error message next to the field it refers to? Thousands of small judgments, across hundreds of sites in the same niche, all scored against the same scorecard. The judgments themselves were rarely the hard part. Scale that to hundreds of sites over several years and the thing that decays isn't the judgments but their comparability. I'm writing this now because in the [readiness study](/post/axiom__agentic_commerce_method) the evaluator isn't a person at all, and that turns out to change less than I expected.
 
 ---
 

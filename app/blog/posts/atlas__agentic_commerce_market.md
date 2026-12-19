@@ -4,11 +4,13 @@ thread: atlas
 keywords: [agentic UX, agentic usability]
 author: "Federico Caria"
 date: "2025-07-21"
-tags: 
 summary: "A reading of the current market research on AI shopping agents: how big the forecasters think it will get, why product data matters more than the storefront, and what consumers need before they let software buy for them."
-image: 
+image:
+related_posts:
+  - artifact__agentic_commerce_I
+  - artifact__agentic_commerce_II
+  - axiom__agentic_commerce_method
 ---
-
 Online shops have been designed for one kind of customer for about thirty years: a person looking at a screen. Search optimisation, product photography, banners and persuasive copy all assume that someone is browsing, comparing in several tabs and filling in a checkout form. That assumption is starting to weaken. More and more, the first visitor to look at a product page is software acting for a person.
 
 This is what people mean by *agentic commerce*. Instead of doing the research themselves, the buyer states what they want once ("a wall-hung toilet under €300 that fits a 50 cm space", say). An agent then searches, compares the options, checks them against the buyer's constraints and, in some cases, completes the purchase. The person sets the rules, and the agent does the browsing.

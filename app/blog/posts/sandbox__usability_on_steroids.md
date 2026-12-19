@@ -3,12 +3,14 @@ title: "A quick experiment in automated UX evaluation at scale"
 thread: sandbox
 keywords: [ux evaluation, automated audit, accessibility, lighthouse, ecommerce]
 author: "Federico Caria"
-date: ""
-tags: 
+date: "2026-12-01"
 summary: "A quick experiment: can a cheap pipeline that reads the page code, rather than looking at screenshots, say anything useful about UX across a hundred shops at once? Some of it worked, some of it didn't, and the most interesting result was about the platforms rather than the shops."
-image: 
+image:
+related_posts:
+  - axiom__what_breaks_heuristic_eval
+  - ignite_generalist_researcher_reads_code
+  - sandbox__anti-syncophancy
 ---
-
 This is a quick experiment. When a new client, a historical bookshop in Rome, asked me to redesign their website, I started where I always start: by looking at the competition. The analysis wasn't part of the delivery, but I find it hard to skip, so I used it as an excuse to try an idea that had been in my head for months that could save time in the next project.
 
 ## The idea

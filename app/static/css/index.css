@@ -564,7 +564,71 @@
     overflow-x: visible;
 }
 
-/* Contact CTA → styles.css (.home-contact-*) */
+/* Contact CTA — full-bleed band, subtle accent wash (homepage) */
+
+.home-band.home-contact {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(3rem, 6.5vw, 5rem);
+    background-color: var(--home-band);
+    background-image:
+        radial-gradient(ellipse 70% 55% at 12% 50%, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 88% 55%, color-mix(in srgb, var(--hatch-data, #2e8fa0) 10%, transparent), transparent 60%);
+    background-size: 120% 100%, 115% 100%;
+    background-position: 0% 50%, 100% 50%;
+}
+
+.home-band.home-contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    background: radial-gradient(
+        ellipse 50% 40% at 50% 100%,
+        color-mix(in srgb, var(--c-accent) 8%, transparent),
+        transparent 70%
+    );
+    animation: home-contact-drift 28s ease-in-out infinite alternate;
+}
+
+.home-band.home-contact::after {
+    content: none;
+}
+
+.home-band.home-contact > .home-wrap {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes home-contact-drift {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.45;
+    }
+    100% {
+        transform: translate(3%, -2%) scale(1.04);
+        opacity: 0.6;
+    }
+}
+
+:root[data-theme="light"] .home-band.home-contact {
+    background-color: color-mix(in srgb, var(--home-band) 90%, var(--c-accent-light));
+}
+
+[data-theme="dark"] .home-band.home-contact {
+    background-image:
+        radial-gradient(ellipse 70% 55% at 12% 50%, color-mix(in srgb, var(--c-accent) 18%, transparent), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 88% 55%, color-mix(in srgb, var(--hatch-data, #2e8fa0) 12%, transparent), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-band.home-contact::before {
+        animation: none;
+    }
+}
 
 /* ────────────────────────────────────────
    RESPONSIVE — index-only bands

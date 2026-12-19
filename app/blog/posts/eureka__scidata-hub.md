@@ -4,11 +4,13 @@ thread: eureka
 keywords: [scidata-hub, datasets, open data, hugging face, duckdb, parquet, ontologies]
 author: "Federico Caria"
 date: "2026-08-26"
-tags: 
 summary: "Galaxy rotation curves, dark matter detector results, 3 million elliptic curves, 12 ontologies with full synonym tables. All on Hugging Face. Query them in SQL. Join them across domains. No downloads, no API keys, no pagination code."
 image:
+related_posts:
+  - sandbox__ipβ-funtion_model_1
+  - eureka__biology_can_rna_build_code
+  - eureka_astrophys_TDG_Superfluid_DM_Accretion_Timescale_some_numbers
 ---
-
 Every scientist I know has a folder called something like `data_scripts_FINAL_v3_fixed`. Inside it there are 40 Python files, each one talking to a different API, each one broken in a slightly different way. One has a hardcoded auth token that expired in March, another does pagination but crashes on page 47 because the API changed its response format, a third downloads a 2GB CSV every time you run it because somebody forgot to add caching.
 
 This is the state of scientific data access: all public, sometimes getting to it is more problematic then the research problem.

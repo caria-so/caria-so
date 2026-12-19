@@ -4,11 +4,13 @@ thread: eureka
 keywords: [astrophysics, dark-matter]
 author: "Federico Caria"
 date: "2026-07-12"
-tags: 
 summary: "This is one output of early experiments with ip-Beta."
 image: "/static/assets/images/blog/eureka_astrophys_TDG_Superfluid_DM_Accretion_Timescale_some_numbers/ip_astrophys_TDG_Superfluid_DM_Accretion_Timescale_some_numbers.jpg"
+related_posts:
+  - sandbox__ipβ-funtion_model_1
+  - eureka__scidata-hub
+  - eureka__biology_can_rna_build_code
 ---
-
 <div class="post-warning retracted-paper" role="note">
 <p class="post-warning__title">Warning</p>
 <p>This is one output of early experiments with ip-Beta. During these early tests, the LLM strayed far from its original seed scope, acting autonomously, the model incorrectly assumed it had discovered a bug in the Bondi-Hoyle accretion, doubling down on claims that it had found a flaw in the calculation. It took significant effort from my colleagues at INAF to untangle the output before realizing that the model's underlying arithmetic simply did not add up.</p>

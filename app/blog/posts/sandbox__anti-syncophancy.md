@@ -4,11 +4,12 @@ thread: sandbox
 keywords: [HCI, AI tooling, no-syncophancy]
 author: "Federico Caria"
 date: "2025-06-01"
-tags: []
 summary: "I experimented with some design tricks to mitigate the most dreadful LLM's behavior"
 image:
+related_posts:
+  - ignite__stanford_brief
+  - ignite_generalist_researcher_reads_code
 ---
-
 [*See demo here*](https://xfydjp.csb.app/). 
 
 Reposting this quick experiment as a self reminder after [Stanford HAI](https://hai.stanford.edu/) landed: [*Human-Centered LLM Strategy*](https://hai.stanford.edu/industry/human-centered-large-language-models). 

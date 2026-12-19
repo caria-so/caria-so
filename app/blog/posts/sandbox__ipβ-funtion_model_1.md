@@ -4,11 +4,13 @@ thread: sandbox
 keywords: [scientific discovery, agentic ai, hugging face, duckdb, parquet, ontologies]
 author: "Federico Caria"
 date: "2026-08-11"
-tags: 
 summary: "This document sketches only the concept and the **overall shell** — one box and how it decomposes. The point of modelling at this level is to hold the *what* separate from the *how*: Neo4j, Claude, OpenAlex are function carriers; the functions are acquire, design, simulate, review, and decide."
 image:
+related_posts:
+  - eureka__scidata-hub
+  - eureka__biology_can_rna_build_code
+  - eureka_astrophys_TDG_Superfluid_DM_Accretion_Timescale_some_numbers
 ---
-
 IP-β is a graph-native research agent: it takes a seed, a hypothesis written by a person or proposed by the machine, and tries to develop it into scientific evidence. The goal is an experiment in autonomous scientific discovery: not a chatbot writing plausible prose, but a group of agents coordinated by supervisors that reads what exists, grounds terms in the ontology, searches literature and datasets for support and refutation, runs experiments and simulations, and closes the loop only when the mechanism can show it deserves the next step.
 
 ## The Backbone

@@ -15,13 +15,6 @@ from app.markdown_utils import (
 from app.media import normalize_static_url
 
 POST_SECTION_MARKER = re.compile(r'<!--\s*post-section:\s*([\w-]+)\s*-->', re.IGNORECASE)
-from app.notes_nlp import (
-    build_thread_centroids,
-    extract_entities,
-    merge_terms,
-    note_plain_text,
-    suggest_thread,
-)
 from app.notes_threads import (
     THREADS_PATH,
     get_fallback_thread,
@@ -31,6 +24,8 @@ from app.notes_threads import (
     normalize_thread_slug,
     parse_keywords,
     parse_manual_thread,
+    parse_related_post_slugs,
+    parse_search_terms,
     sort_thread_posts,
 )
 
@@ -113,16 +108,6 @@ def parse_note_file(filepath):
         return {}, content
 
 
-def _normalize_tags(raw):
-    if raw is None:
-        return []
-    if isinstance(raw, list):
-        return raw
-    if isinstance(raw, str) and raw.strip():
-        return [raw.strip()]
-    return []
-
-
 def _summary_from_meta(meta, filepath, raw_text):
     filename = os.path.basename(filepath)
     return {
@@ -130,65 +115,29 @@ def _summary_from_meta(meta, filepath, raw_text):
         'title': meta.get('title', 'Untitled'),
         'author': meta.get('author', 'Unknown'),
         'date': meta.get('date', ''),
-        'tags': _normalize_tags(meta.get('tags')),
         'summary': meta.get('summary', ''),
         'image': meta.get('image', ''),
         'content': '',
         'raw_text': raw_text,
         'last_modified': _file_mtime(filepath),
+        'keywords': parse_keywords(meta),
+        'search_terms': parse_search_terms(meta),
+        'related_post_slugs': parse_related_post_slugs(meta),
     }
 
 
-def attach_terms(post, meta, *, use_nlp):
-    post = dict(post)
-    post['keywords'] = parse_keywords(meta)
-    if use_nlp:
-        post['entities'] = extract_entities(note_plain_text(post))
-    else:
-        post['entities'] = []
-    post['terms'] = merge_terms(post['keywords'], post['entities'])
-    return post
-
-
-def resolve_thread(post, meta, registry, centroids):
-    """Manual frontmatter → spaCy + keywords centroid match → inbox."""
-    manual = parse_manual_thread(meta)
-    if manual:
-        return manual, 'manual', 1.0
-
-    terms = post.get('terms') or []
-    inbox = get_fallback_thread(registry)['slug']
-    slug, score = suggest_thread(terms, registry, centroids, inbox_slug=inbox)
-    source = 'computed' if slug != inbox else 'inbox'
-    return slug, source, score
-
-
-def attach_thread_fields(post, meta, registry, centroids):
+def attach_thread_fields(post, meta, registry):
     post = dict(post)
     post['thread_order'] = meta.get('thread_order')
-    thread_slug, source, confidence = resolve_thread(post, meta, registry, centroids)
-    thread_slug = normalize_thread_slug(thread_slug, registry)
+    manual = parse_manual_thread(meta)
+    inbox = get_fallback_thread(registry)['slug']
+    thread_slug = normalize_thread_slug(manual or inbox, registry)
     thread_meta = get_thread(registry, thread_slug)
     post['thread'] = thread_slug
-    post['thread_source'] = source
-    post['thread_confidence'] = confidence
+    post['thread_source'] = 'manual' if manual else 'inbox'
     post['thread_title'] = thread_meta.get('title', thread_slug)
     post['thread_color'] = thread_meta.get('color', 'hatch-neutral')
     return post
-
-
-def _preview_manual_threads(prepared, registry):
-    preview = []
-    for item in prepared:
-        post = item['post']
-        meta = item['meta']
-        manual = parse_manual_thread(meta)
-        row = {**post, 'terms': item.get('terms') or item['entities']}
-        if manual:
-            row['thread'] = manual
-            row['thread_source'] = 'manual'
-        preview.append(row)
-    return build_thread_centroids(preview, registry)
 
 
 def _iter_note_files(posts_dir):
@@ -202,25 +151,10 @@ def _iter_note_files(posts_dir):
 def _build_notes_index(posts_dir, parse_date_fn=None):
     registry = load_thread_registry()
 
-    prepared = []
+    notes = []
     for filepath in _iter_note_files(posts_dir):
         meta, raw_text = parse_note_file(filepath)
-        post = _summary_from_meta(meta, filepath, raw_text)
-        use_nlp = not parse_manual_thread(meta)
-        enriched = attach_terms(post, meta, use_nlp=use_nlp)
-        prepared.append({
-            'post': enriched,
-            'meta': meta,
-            'terms': enriched['terms'],
-            'entities': enriched['entities'],
-        })
-
-    needs_computed = any(not parse_manual_thread(item['meta']) for item in prepared)
-    centroids = _preview_manual_threads(prepared, registry) if needs_computed else {}
-
-    notes = []
-    for item in prepared:
-        note = attach_thread_fields(item['post'], item['meta'], registry, centroids)
+        note = attach_thread_fields(_summary_from_meta(meta, filepath, raw_text), meta, registry)
         if parse_date_fn and note.get('date'):
             note['parsed_date'] = parse_date_fn(note['date'])
         notes.append(note)
@@ -296,6 +230,10 @@ def hydrate_note_content(note, posts_dir=POSTS_DIR):
     meta, raw_text = parse_note_file(filepath)
     note = dict(note)
 
+    note['related_post_slugs'] = parse_related_post_slugs(meta)
+    note['keywords'] = parse_keywords(meta)
+    note['search_terms'] = parse_search_terms(meta)
+
     sections = meta.get('sections') or []
     if sections:
         normalize_sections_document({'sections': sections})
@@ -316,7 +254,6 @@ def hydrate_note_content(note, posts_dir=POSTS_DIR):
 
     if sections:
         note['sections'] = leading_sections if use_inline else sections
-        note['related_post_slugs'] = meta.get('related_posts') or []
         if meta.get('technologies'):
             note['technologies'] = meta.get('technologies')
         if meta.get('accent'):
@@ -343,7 +280,7 @@ def filter_notes_by_query(notes, query):
         or q in n.get('content', '').lower()
         or q in n.get('raw_text', '').lower()
         or any(q in kw for kw in n.get('keywords', []))
-        or any(q in term for term in n.get('terms', []))
+        or any(q in term for term in n.get('search_terms', []))
     ]
 
 
@@ -367,3 +304,12 @@ def related_notes_in_thread(note, all_notes, limit=3):
         if n.get('slug') != note.get('slug') and n.get('thread') == thread
     ]
     return sort_thread_posts(siblings)[:limit]
+
+
+def resolve_related_posts(note, all_notes, limit=3):
+    """Manual `related_posts` slugs, else recent siblings in the same thread."""
+    slugs = note.get('related_post_slugs')
+    if slugs is not None:
+        by_slug = {n['slug']: n for n in all_notes}
+        return [by_slug[s] for s in slugs if s in by_slug]
+    return related_notes_in_thread(note, all_notes, limit=limit)

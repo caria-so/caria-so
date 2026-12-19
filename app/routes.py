@@ -36,7 +36,7 @@ from app.notes_loader import (
     get_thread_columns,
     hydrate_note_content,
     load_notes,
-    related_notes_in_thread,
+    resolve_related_posts,
 )
 from app.notes_threads import build_thread_counts
 from app.tooling.methods_finder import load_catalog as load_methods_finder_catalog
@@ -805,9 +805,6 @@ def sketchboard_index():
     notes = filter_notes_by_query(all_notes, query)
     register_posts = _notes_chronological(notes)
     columns = get_thread_columns(notes, registry)
-    all_tags = sorted(set(tag for note in all_notes for tag in note.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
-
     return render_template(
         'blog.html',
         view='index',
@@ -816,8 +813,8 @@ def sketchboard_index():
         registry=registry,
         posts=notes,
         register_posts=register_posts,
-        tags=all_tags,
-        tag_colors=tag_colors,
+        tags=[],
+        tag_colors={},
         thread_counts=build_thread_counts(all_notes, registry),
         total_count=len(all_notes),
         current_thread='',
@@ -837,9 +834,6 @@ def sketchboard_thread(thread_slug):
     if not thread_meta:
         abort(404, description='Thread not found')
 
-    all_tags = sorted(set(tag for note in all_notes for tag in note.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
-
     return render_template(
         'blog.html',
         view='thread',
@@ -849,8 +843,8 @@ def sketchboard_thread(thread_slug):
         posts=notes,
         register_posts=register_posts,
         thread_meta=thread_meta,
-        tags=all_tags,
-        tag_colors=tag_colors,
+        tags=[],
+        tag_colors={},
         thread_counts=build_thread_counts(all_notes, registry),
         total_count=len(all_notes),
         current_thread=thread_slug,
@@ -887,30 +881,20 @@ def post_detail(slug):
 
     post = hydrate_note_content(post, POSTS_DIR)
 
-    related_slugs = post.get('related_post_slugs')
-    if related_slugs and isinstance(related_slugs[0], str):
-        related_posts = [
-            n for slug_ref in related_slugs
-            for n in notes
-            if n.get('slug') == slug_ref
-        ]
-    else:
-        related_posts = related_notes_in_thread(post, notes, limit=3)
-    all_tags = sorted(set(tag for n in notes for tag in n.get('tags', [])))
-    tag_colors = get_tag_colors(all_tags)
+    related_posts = resolve_related_posts(post, notes, limit=3)
 
     return render_template(
         'post.html',
         post=post,
         related_posts=related_posts,
-        tag_colors=tag_colors,
+        tag_colors={},
         is_vitriol=False,
     )
 
 
 @blog_bp.route('/tag/<tag>')
 def tag_posts(tag):
-    """Legacy tag URL — search notes by tag keyword."""
+    """Legacy tag URL — search notes by keyword or search term."""
     return redirect(url_for('blog.sketchboard_index', q=tag.lower()), code=301)
 
 

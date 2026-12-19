@@ -2719,7 +2719,8 @@ main:has(.home-hero) {
 
 /* Contact CTA band (index, about) */
 
-.home-contact {
+/* Vertical rhythm for contact band: index uses .home-band.home-contact in index.css */
+.home-contact:not(.home-band) {
   padding: clamp(2.5rem, 5vw, 4rem);
 }
 
@@ -2728,9 +2729,6 @@ main:has(.home-hero) {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2rem 3rem;
   align-items: end;
-  padding: clamp(2.5rem, 3.5vw, 2.25rem);
-  background: var(--home-panel);
-  border: 1px solid var(--home-rule);
 }
 
 .home-contact .home-h2,

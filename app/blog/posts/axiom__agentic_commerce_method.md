@@ -4,19 +4,20 @@ thread: axiom
 keywords: [ecommerce, agentic ai, user experience, usability, home & furniture]
 author: "Federico Caria"
 date: "2026-10-31"
-tags: 
 summary: "Can an AI shopping agent find the product a real buyer asks for, using only what a retailer publishes? This first post sets out the study design: the questions, what is sampled, how answers are scored, the safeguards."
 image:
+related_posts:
+  - artifact__agentic_commerce_I
+  - artifact__agentic_commerce_II
+  - atlas__agentic_commerce_market
 ---
-
-
 | | |
 | --- | --- |
 | **Study** | Evaluating agentic ecommerce readiness |
 | **Type** | Observational measurement study, with a pilot run before the main run |
 | **Category and market** | Bathroom and sanitary ware, Italian online retailers |
 | **Instrument** | A fixed, open-weight AI agent, used as a measuring tool |
-| **Series** | I. Methodology (this post) · [II. Preliminary findings](/post/ecommerce__ecommerce_readiness_preliminary) · [III. A first agent run (pilot)](/post/ecommerce__ecommerce_readiness_full-run) · main results to follow |
+| **Series** | I. Methodology (this post) · [II. Preliminary findings](/post/artifact__agentic_commerce_I) · [III. Agent findings](/post/artifact__agentic_commerce_II) · [market context](/post/atlas__agentic_commerce_market) |
 
 This post describes the design at the level of principles. Some operational details are held back until the results are published, for reasons explained in section 10.
 
@@ -43,7 +44,7 @@ The study asks two questions:
 
 And it tests one hypothesis that links the series together:
 
-- **H1.** Requirements whose facts sit lower on the readability ladder described in [part two](/post/ecommerce__ecommerce_readiness_preliminary) (prose rather than specification tables or structured data) more often end up unverifiable or missed.
+- **H1.** Requirements whose facts sit lower on the readability ladder described in [part two](/post/artifact__agentic_commerce_I) (prose rather than specification tables or structured data) more often end up unverifiable or missed.
 
 ## 3. What is sampled
 
@@ -140,6 +141,6 @@ The limitations are written down before the results, so they can't be softened a
 
 ## Next in the series
 
-[Part two](/post/ecommerce__ecommerce_readiness_preliminary) looks at what's already visible before any agent runs: how Italian bathroom and home retailers publish product data, and how little of it is in a form software can read directly. [Part three](/post/ecommerce__ecommerce_readiness_full-run) reports a first pilot run of the agent.
+[Part two](/post/artifact__agentic_commerce_I) looks at what's already visible before any agent runs: how Italian bathroom and home retailers publish product data, and how little of it is in a form software can read directly. [Part three](/post/artifact__agentic_commerce_II) reports the agent findings.
 
 If you run one of the shops in the study and would like to see your figures early, get in touch.

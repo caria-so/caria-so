@@ -8,7 +8,4 @@
         <span class="note-card-summary">{{ post.summary }}</span>
         {% endif %}
     </a>
-    {% if post.thread_source and post.thread_source != 'manual' %}
-    <span class="note-card-badge" title="Auto-placed via {{ post.thread_source }}">suggested</span>
-    {% endif %}
 </article>

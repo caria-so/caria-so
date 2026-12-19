@@ -4,12 +4,14 @@ thread: artifact
 keywords: [ecommerce, agentic ai, user experience, usability, home & furniture, schema.org, GPSR]
 author: "Federico Caria"
 date: "2026-11-15"
-tags: 
 summary: "Italian home and bathroom retailers state most product attributes, but one to three steps below where software reads. For material, half of what is stated already sits in label-and-value form and only needs mapping into structured data."
 image:
+related_posts:
+  - axiom__agentic_commerce_method
+  - artifact__agentic_commerce_II
+  - atlas__agentic_commerce_market
 ---
-
-These are preliminary findings from a study called [Evaluating agentic ecommerce readiness](/post/ecommerce__ecommerce_readiness_method). The question behind it is simple. More and more people ask an AI assistant to find products for them: "a white bathroom wall cabinet, MDF, no wider than 60 cm." Can the assistant answer that correctly using only what retailers publish on their product pages, without making things up?
+These are preliminary findings from a study called [Evaluating agentic ecommerce readiness](/post/axiom__agentic_commerce_method). The question behind it is simple. More and more people ask an AI assistant to find products for them: "a white bathroom wall cabinet, MDF, no wider than 60 cm." Can the assistant answer that correctly using only what retailers publish on their product pages, without making things up?
 
 I call this *agentic readiness*: how far a retailer's public product information lets an AI agent find products that meet a buyer's requirements, and describe them without claiming things the page doesn't support.
 
